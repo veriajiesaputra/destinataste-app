@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { updateUserProfile } from '../services/api';
+import { updateUserProfile, resolveImageUrl } from '../services/api';
 import Navbar from '../components/Navbar';
 import ImageUploadInput from '../components/ImageUploadInput';
 
@@ -135,7 +135,7 @@ export default function Profile() {
           <div className="md:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-6 text-center shadow-xs">
             <div className="relative w-24 h-24 mx-auto mb-4">
               <img
-                src={avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}`}
+                src={resolveImageUrl(avatar) || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name || 'User')}`}
                 alt="Avatar Pengguna"
                 className="w-24 h-24 rounded-full object-cover border-4 border-emerald-100 bg-slate-50 shadow-sm"
               />

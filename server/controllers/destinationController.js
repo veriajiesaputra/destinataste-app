@@ -93,6 +93,8 @@ export const createDestination = async (req, res) => {
       price,
       location,
       openHours,
+      latitude = null,
+      longitude = null,
       image,
       description,
       facilities = [],
@@ -107,8 +109,8 @@ export const createDestination = async (req, res) => {
 
     const [result] = await pool.query(
       `INSERT INTO \`destinations\` 
-       (\`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (\`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         title,
         type,
@@ -118,6 +120,8 @@ export const createDestination = async (req, res) => {
         price,
         location,
         openHours || null,
+        latitude ?? null,
+        longitude ?? null,
         image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
         description,
         facilitiesJson,
@@ -149,6 +153,8 @@ export const updateDestination = async (req, res) => {
       price,
       location,
       openHours,
+      latitude,
+      longitude,
       image,
       description,
       facilities,
@@ -164,6 +170,8 @@ export const updateDestination = async (req, res) => {
     const facilitiesJson = facilities !== undefined 
       ? JSON.stringify(Array.isArray(facilities) ? facilities : []) 
       : current.facilities;
+    const nextImage =
+      image !== undefined && String(image).trim() !== '' ? String(image).trim() : current.image;
 
     await pool.query(
       `UPDATE \`destinations\` SET 
@@ -175,6 +183,8 @@ export const updateDestination = async (req, res) => {
         \`price\` = ?, 
         \`location\` = ?, 
         \`open_hours\` = ?, 
+        \`latitude\` = ?, 
+        \`longitude\` = ?, 
         \`image\` = ?, 
         \`description\` = ?, 
         \`facilities\` = ?, 
@@ -189,7 +199,9 @@ export const updateDestination = async (req, res) => {
         price ?? current.price,
         location ?? current.location,
         openHours ?? current.open_hours,
-        image ?? current.image,
+        latitude !== undefined ? latitude : current.latitude,
+        longitude !== undefined ? longitude : current.longitude,
+        nextImage,
         description ?? current.description,
         facilitiesJson,
         isFeatured !== undefined ? (isFeatured ? 1 : 0) : current.is_featured,

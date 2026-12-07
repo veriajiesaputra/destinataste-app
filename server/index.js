@@ -20,17 +20,26 @@ import reviewRoutes from './routes/reviewRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import favoriteRoutes from './routes/favoriteRoutes.js';
-import uploadRoutes from './routes/uploadRoutes.js';
+import uploadRoutes, { serveUploadedImage } from './routes/uploadRoutes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Middlewares
 app.use(cors());
 app.use(express.json());
 
-// Serve static uploaded files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// Serve static uploaded files (fallback lokal) lalu sajikan gambar permanen dari database
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'uploads'), {
+    setHeaders: (res) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+  })
+);
+app.get('/uploads/:filename', serveUploadedImage);
 
 // Routes
 app.use('/api/auth', authRoutes);

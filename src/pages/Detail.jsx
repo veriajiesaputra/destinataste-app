@@ -10,6 +10,7 @@ import {
   deleteReview,
   fetchFavoriteIds,
   toggleFavorite,
+  resolveImageUrl,
 } from '../services/api';
 
 export default function Detail() {
@@ -205,7 +206,7 @@ export default function Detail() {
         {/* HERO FOTO & JUDUL */}
         <div className="relative rounded-3xl overflow-hidden h-[340px] md:h-[420px] shadow-sm mb-8">
           <img
-            src={item.image}
+            src={resolveImageUrl(item.image)}
             alt={item.title}
             className="w-full h-full object-cover"
             onError={(e) => {
@@ -305,11 +306,11 @@ export default function Detail() {
                   {reviewPhotos.map((rev) => (
                     <div
                       key={rev.id}
-                      onClick={() => setActiveLightboxPhoto(rev.photo_url)}
+                      onClick={() => setActiveLightboxPhoto(resolveImageUrl(rev.photo_url))}
                       className="shrink-0 w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 cursor-pointer hover:opacity-90 hover:scale-105 transition"
                     >
                       <img
-                        src={rev.photo_url}
+                        src={resolveImageUrl(rev.photo_url)}
                         alt="Foto Pengunjung"
                         className="w-full h-full object-cover"
                       />
@@ -435,7 +436,7 @@ export default function Detail() {
                         <div className="flex items-center gap-2.5">
                           <img
                             src={
-                              rev.user_avatar ||
+                              resolveImageUrl(rev.user_avatar) ||
                               `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(
                                 rev.user_name
                               )}`
@@ -477,9 +478,9 @@ export default function Detail() {
                       {rev.photo_url && (
                         <div className="pl-9 mt-1">
                           <img
-                            src={rev.photo_url}
+                            src={resolveImageUrl(rev.photo_url)}
                             alt="Foto Pengalaman Pengunjung"
-                            onClick={() => setActiveLightboxPhoto(rev.photo_url)}
+                            onClick={() => setActiveLightboxPhoto(resolveImageUrl(rev.photo_url))}
                             className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-slate-200 cursor-pointer hover:scale-105 transition"
                             title="Klik untuk melihat foto lebih besar"
                           />
@@ -550,7 +551,7 @@ export default function Detail() {
               ✕
             </button>
             <img
-              src={activeLightboxPhoto}
+              src={resolveImageUrl(activeLightboxPhoto)}
               alt="Ulasan Pengunjung"
               className="w-full max-h-[80vh] object-contain rounded-2xl"
             />

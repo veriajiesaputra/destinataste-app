@@ -1,5 +1,76 @@
 import React, { useState, useRef } from 'react';
-import { uploadImage } from '../services/api';
+import { uploadImage, resolveImageUrl } from '../services/api';
+
+const MAX_DIMENSION = 1400;
+const SKIP_COMPRESS_BYTES = 300 * 1024;
+
+function compressImageFile(file) {
+  if (
+    !file ||
+    file.type === 'image/gif' ||
+    file.type === 'image/svg+xml' ||
+    file.size <= SKIP_COMPRESS_BYTES
+  ) {
+    return Promise.resolve(file);
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
+          if (width >= height) {
+            height = Math.round((height * MAX_DIMENSION) / width);
+            width = MAX_DIMENSION;
+          } else {
+            width = Math.round((width * MAX_DIMENSION) / height);
+            height = MAX_DIMENSION;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const targetMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+        const ext = targetMime === 'image/webp' ? '.webp' : '.jpg';
+        const baseName = file.name.replace(/\.[^/.]+$/, '') || 'image';
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob || blob.size >= file.size) {
+              resolve(file);
+              return;
+            }
+            resolve(new File([blob], `${baseName}${ext}`, { type: targetMime }));
+          },
+          targetMime,
+          0.82
+        );
+      } catch {
+        resolve(file);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
 
 /**
  * ImageUploadInput Component
@@ -18,15 +89,15 @@ export default function ImageUploadInput({
   placeholder = 'https://images.unsplash.com/...',
   presetAvatars = null,
 }) {
-  // Mode aktif: jika value berawalan '/uploads/', default ke 'file', jika URL eksternal default ke 'url'
-  const isLocalUpload = value && value.startsWith('/uploads');
+  // Mode aktif: jika value mengandung '/uploads/', default ke 'file'
+  const isLocalUpload = value && value.includes('/uploads/');
   const [mode, setMode] = useState(isLocalUpload ? 'file' : 'file');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Proses upload file ke backend
+  // Proses upload file ke backend (kompres otomatis terlebih dahulu)
   const handleFileUpload = async (file) => {
     if (!file) return;
 
@@ -36,7 +107,7 @@ export default function ImageUploadInput({
       return;
     }
 
-    // Validasi ukuran (maks 10MB)
+    // Validasi ukuran (maks 10MB sebelum kompresi)
     if (file.size > 10 * 1024 * 1024) {
       setUploadError('Ukuran gambar melebihi batas maksimal 10 MB!');
       return;
@@ -46,7 +117,8 @@ export default function ImageUploadInput({
     setIsUploading(true);
 
     try {
-      const res = await uploadImage(file, token);
+      const fileToUpload = await compressImageFile(file);
+      const res = await uploadImage(fileToUpload, token);
       if (res.success && res.url) {
         onChange(res.url);
       } else {
@@ -56,6 +128,9 @@ export default function ImageUploadInput({
       setUploadError(err.message || 'Gagal mengunggah gambar. Silakan coba lagi.');
     } finally {
       setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -256,7 +331,7 @@ export default function ImageUploadInput({
               }`}
             >
               <img
-                src={value}
+                src={resolveImageUrl(value)}
                 alt="Pratinjau Foto"
                 className="w-full h-full object-cover"
                 onError={(e) => {
@@ -267,12 +342,12 @@ export default function ImageUploadInput({
             </div>
             <div className="min-w-0 text-left">
               <span className="text-xs font-bold text-slate-800 block truncate">
-                {value.startsWith('/uploads/')
-                  ? '📁 ' + value.replace('/uploads/', '')
+                {value.includes('/uploads/')
+                  ? '📁 ' + value.split('/uploads/').pop()
                   : '🔗 Link Gambar'}
               </span>
               <span className="inline-block text-[9px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.2 rounded-full mt-0.5">
-                {value.startsWith('/uploads/') ? 'Berkas Server Lokal' : 'URL Eksternal'}
+                {value.includes('/uploads/') ? 'Berkas Terunggah' : 'URL Eksternal'}
               </span>
             </div>
           </div>

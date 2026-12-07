@@ -548,51 +548,72 @@ export async function initializeDatabase(forceRefresh = false) {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
+    // 6. TABEL UPLOADED_IMAGES (Penyimpanan permanen gambar unggahan di database)
+    console.log('📋 Menyiapkan tabel `uploaded_images`...');
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS \`uploaded_images\` (
+        \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+        \`filename\` VARCHAR(255) NOT NULL UNIQUE,
+        \`mimetype\` VARCHAR(100) NOT NULL,
+        \`data\` LONGBLOB NOT NULL,
+        \`size\` INT NOT NULL DEFAULT 0,
+        \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
     // SEED DEFAULT USERS (Admin & Pengguna)
     console.log('🌱 Menyinkronkan data akun default...');
     const hashedAdminPassword = await bcrypt.hash('admin123', 10);
     const hashedUserPassword = await bcrypt.hash('user123', 10);
 
+    const userInsertPrefix = forceRefresh ? 'INSERT INTO' : 'INSERT IGNORE INTO';
+    const userOnDupClause = forceRefresh
+      ? 'ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `role` = VALUES(`role`)'
+      : '';
+
     // Akun Admin
     await connection.query(`
-      INSERT INTO \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
+      ${userInsertPrefix} \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
       VALUES (?, ?, ?, 'admin', ?)
-      ON DUPLICATE KEY UPDATE \`name\` = VALUES(\`name\`), \`role\` = 'admin'
+      ${userOnDupClause}
     `, ['Admin DestinaTaste', 'admin@destinataste.com', hashedAdminPassword, 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80']);
 
     // Akun Pengguna 1
     await connection.query(`
-      INSERT INTO \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
+      ${userInsertPrefix} \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
       VALUES (?, ?, ?, 'pengguna', ?)
-      ON DUPLICATE KEY UPDATE \`name\` = VALUES(\`name\`), \`role\` = 'pengguna'
+      ${userOnDupClause}
     `, ['Budi Santoso', 'budi@gmail.com', hashedUserPassword, 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80']);
 
     // Akun Pengguna 2
     await connection.query(`
-      INSERT INTO \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
+      ${userInsertPrefix} \`users\` (\`name\`, \`email\`, \`password\`, \`role\`, \`avatar\`) 
       VALUES (?, ?, ?, 'pengguna', ?)
-      ON DUPLICATE KEY UPDATE \`name\` = VALUES(\`name\`), \`role\` = 'pengguna'
+      ${userOnDupClause}
     `, ['Siti Rahma', 'siti@gmail.com', hashedUserPassword, 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80']);
 
     // SEED CATEGORIES
     console.log('🌱 Menyinkronkan data kategori...');
+    const catInsertPrefix = forceRefresh ? 'INSERT INTO' : 'INSERT IGNORE INTO';
+    const catOnDupClause = forceRefresh
+      ? 'ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `icon` = VALUES(`icon`), `sub` = VALUES(`sub`), `type` = VALUES(`type`)'
+      : '';
     for (const cat of INITIAL_CATEGORIES) {
       await connection.query(
-        `INSERT INTO \`categories\` (\`slug\`, \`name\`, \`icon\`, \`sub\`, \`type\`) 
+        `${catInsertPrefix} \`categories\` (\`slug\`, \`name\`, \`icon\`, \`sub\`, \`type\`) 
          VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`name\` = VALUES(\`name\`), \`icon\` = VALUES(\`icon\`), \`sub\` = VALUES(\`sub\`), \`type\` = VALUES(\`type\`)`,
+         ${catOnDupClause}`,
         [cat.slug, cat.name, cat.icon, cat.sub, cat.type]
       );
     }
 
-    // SEED DESTINATIONS (Termasuk latitude & longitude)
-    console.log('🌱 Menyinkronkan data 24 destinasi wisata & kuliner khas Tegal...');
-    for (const dest of INITIAL_DESTINATIONS) {
-      await connection.query(
-        `INSERT INTO \`destinations\` 
-          (\`id\`, \`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`) 
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE 
+    // SEED DESTINATIONS (Hanya jika tabel kosong atau forceRefresh=true agar editan admin tidak tertimpa saat restart)
+    const [existingDests] = await connection.query('SELECT COUNT(*) as count FROM `destinations`');
+    if (existingDests[0].count === 0 || forceRefresh) {
+      console.log('🌱 Menyinkronkan data 24 destinasi wisata & kuliner khas Tegal...');
+      const destInsertPrefix = forceRefresh ? 'INSERT INTO' : 'INSERT IGNORE INTO';
+      const destOnDupClause = forceRefresh
+        ? `ON DUPLICATE KEY UPDATE 
           \`title\` = VALUES(\`title\`),
           \`type\` = VALUES(\`type\`),
           \`category\` = VALUES(\`category\`),
@@ -606,25 +627,34 @@ export async function initializeDatabase(forceRefresh = false) {
           \`image\` = VALUES(\`image\`),
           \`description\` = VALUES(\`description\`),
           \`facilities\` = VALUES(\`facilities\`),
-          \`is_featured\` = VALUES(\`is_featured\`)`,
-        [
-          dest.id,
-          dest.title,
-          dest.type,
-          dest.category,
-          dest.rating,
-          dest.reviews_count,
-          dest.price,
-          dest.location,
-          dest.open_hours,
-          dest.latitude,
-          dest.longitude,
-          dest.image,
-          dest.description,
-          dest.facilities,
-          dest.is_featured,
-        ]
-      );
+          \`is_featured\` = VALUES(\`is_featured\`)`
+        : '';
+
+      for (const dest of INITIAL_DESTINATIONS) {
+        await connection.query(
+          `${destInsertPrefix} \`destinations\` 
+            (\`id\`, \`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`) 
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ${destOnDupClause}`,
+          [
+            dest.id,
+            dest.title,
+            dest.type,
+            dest.category,
+            dest.rating,
+            dest.reviews_count,
+            dest.price,
+            dest.location,
+            dest.open_hours,
+            dest.latitude,
+            dest.longitude,
+            dest.image,
+            dest.description,
+            dest.facilities,
+            dest.is_featured,
+          ]
+        );
+      }
     }
 
     // SEED SAMPLE REVIEWS DENGAN FOTO

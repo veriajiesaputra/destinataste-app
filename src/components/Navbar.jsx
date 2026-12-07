@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
+import { resolveImageUrl } from '../services/api';
 
 export default function Navbar({ searchQuery, setSearchQuery, showSearch = false }) {
   const { user, role, logout, isAdmin, isPengguna } = useAuth();
@@ -94,7 +95,7 @@ export default function Navbar({ searchQuery, setSearchQuery, showSearch = false
                 </div>
                 <img
                   src={
-                    user.avatar ||
+                    resolveImageUrl(user.avatar) ||
                     `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`
                   }
                   alt={user.name}

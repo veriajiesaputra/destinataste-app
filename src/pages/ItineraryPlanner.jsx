@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { generateAIItinerary } from '../services/api';
+import { generateAIItinerary, resolveImageUrl } from '../services/api';
 import Navbar from '../components/Navbar';
 
 export default function ItineraryPlanner() {
@@ -157,7 +157,7 @@ export default function ItineraryPlanner() {
             {heroSlides.map((slide, idx) => (
               <img
                 key={slide.id || idx}
-                src={slide.image}
+                src={resolveImageUrl(slide.image)}
                 alt={slide.title}
                 loading="eager"
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${

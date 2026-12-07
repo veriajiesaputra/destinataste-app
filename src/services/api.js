@@ -1,5 +1,25 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
+const API_ORIGIN = API_BASE_URL.startsWith('http')
+  ? new URL(API_BASE_URL).origin
+  : '';
+
+export function resolveImageUrl(url) {
+  if (!url) return '';
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
+    return url;
+  }
+  if (url.startsWith('/uploads/') || url.startsWith('/api/')) {
+    return API_ORIGIN ? `${API_ORIGIN}${url}` : url;
+  }
+  return url;
+}
+
 // Helper headers dengan Authorization jika token tersedia
 function getHeaders(token) {
   const headers = { 'Content-Type': 'application/json' };

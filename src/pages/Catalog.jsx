@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl } from '../services/api';
 
 const DEFAULT_CATEGORIES = [
   'Semua',
@@ -194,7 +194,7 @@ export default function Catalog() {
               >
                 <div className="h-40 w-full overflow-hidden bg-slate-100 relative">
                   <img
-                    src={item.image}
+                    src={resolveImageUrl(item.image)}
                     alt={item.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"

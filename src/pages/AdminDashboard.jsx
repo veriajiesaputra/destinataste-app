@@ -17,6 +17,7 @@ import {
   createUserAdmin,
   updateUserAdmin,
   deleteUserAdmin,
+  resolveImageUrl,
 } from '../services/api';
 
 export default function AdminDashboard() {
@@ -578,7 +579,7 @@ export default function AdminDashboard() {
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             <img
-                              src={item.image}
+                              src={resolveImageUrl(item.image)}
                               alt={item.title}
                               className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
                               onError={(e) => {
@@ -755,9 +756,9 @@ export default function AdminDashboard() {
                         <td className="py-3 px-4">
                           {rev.photo_url ? (
                             <img
-                              src={rev.photo_url}
+                              src={resolveImageUrl(rev.photo_url)}
                               alt="Foto Ulasan"
-                              onClick={() => setPreviewPhoto(rev.photo_url)}
+                              onClick={() => setPreviewPhoto(resolveImageUrl(rev.photo_url))}
                               className="w-12 h-12 rounded-lg object-cover cursor-pointer border border-slate-200 hover:scale-105 transition"
                               title="Klik untuk memperbesar foto"
                             />
@@ -878,7 +879,7 @@ export default function AdminDashboard() {
                             <div className="flex items-center gap-3">
                               <img
                                 src={
-                                  item.avatar ||
+                                  resolveImageUrl(item.avatar) ||
                                   `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(item.name || 'User')}`
                                 }
                                 alt={item.name}
@@ -981,7 +982,7 @@ export default function AdminDashboard() {
               ✕
             </button>
             <img
-              src={previewPhoto}
+              src={resolveImageUrl(previewPhoto)}
               alt="Preview Ulasan"
               className="w-full max-h-[80vh] object-contain rounded-2xl"
             />

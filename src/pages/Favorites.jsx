@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { fetchFavorites, toggleFavorite } from '../services/api';
+import { fetchFavorites, toggleFavorite, resolveImageUrl } from '../services/api';
 import Navbar from '../components/Navbar';
 
 export default function Favorites() {
@@ -156,7 +156,7 @@ export default function Favorites() {
                   {/* FOTO & OVERLAY */}
                   <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                     <img
-                      src={item.image}
+                      src={resolveImageUrl(item.image)}
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       onError={(e) => {

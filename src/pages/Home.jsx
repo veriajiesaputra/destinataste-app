@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl } from '../services/api';
 
 const FALLBACK_CATEGORIES = [
   { id: 1, slug: 'alam', name: 'Wisata Alam', icon: '🌲', sub: 'Guci, Curug & Danau', type: 'Wisata' },
@@ -220,7 +220,7 @@ export default function Home() {
           {heroSlides.map((slide, idx) => (
             <img
               key={slide.id || idx}
-              src={slide.image}
+              src={resolveImageUrl(slide.image)}
               alt={slide.title}
               loading="eager"
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
@@ -374,7 +374,7 @@ export default function Home() {
               >
                 <div className="h-32 sm:h-36 w-full overflow-hidden bg-slate-100 relative">
                   <img
-                    src={item.image}
+                    src={resolveImageUrl(item.image)}
                     alt={item.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
