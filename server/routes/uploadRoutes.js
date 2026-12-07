@@ -4,6 +4,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
+import { verifyToken } from '../middlewares/auth.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const uploadDir = path.join(__dirname, '../uploads');
@@ -50,8 +52,8 @@ const upload = multer({
 
 const router = express.Router();
 
-// POST /api/upload
-router.post('/', (req, res) => {
+// POST /api/upload (wajib login)
+router.post('/', verifyToken, (req, res) => {
   upload.single('image')(req, res, (err) => {
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') {

@@ -113,7 +113,7 @@ export default function Catalog() {
 
       {/* HEADER SECTION */}
       <section className="bg-emerald-900 text-white py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
+        <div className="max-w-7xl mx-auto text-center animate-fade-in-up">
           <h1 className="text-2xl sm:text-4xl font-serif font-bold">Katalog Eksplorasi Tegal</h1>
           <p className="mt-2 text-xs sm:text-sm text-emerald-100 max-w-xl mx-auto">
             Temukan tempat wisata alam mempesona, warisan budaya bersejarah, dan kelezatan kuliner otentik terfavorit di seluruh penjuru Tegal.
@@ -154,12 +154,12 @@ export default function Catalog() {
           </div>
 
           {/* Filter Dropdown / Kategori Spesifik */}
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400">Kategori:</span>
+          <div className="flex items-center gap-2 text-xs w-full sm:w-auto">
+            <span className="text-slate-400 shrink-0">Kategori:</span>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-slate-700 focus:outline-emerald-600 font-medium"
+              className="w-full sm:w-auto bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-slate-700 focus:outline-emerald-600 font-medium"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>{cat}</option>
@@ -170,10 +170,10 @@ export default function Catalog() {
 
         {/* LOADING SKELETON */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={i} className="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse">
-                <div className="h-40 bg-slate-200 rounded-xl mb-3"></div>
+                <div className="h-44 sm:h-40 bg-slate-200 rounded-xl mb-3"></div>
                 <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
                 <div className="h-3 bg-slate-200 rounded w-full mb-1"></div>
                 <div className="h-3 bg-slate-200 rounded w-2/3"></div>
@@ -185,12 +185,13 @@ export default function Catalog() {
             <p className="text-slate-500 text-sm">Tidak ditemukan destinasi yang sesuai dengan kriteria filter.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {filteredData.map((item) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            {filteredData.map((item, idx) => (
               <Link
                 key={item.id}
                 to={`/detail/${item.id}`}
-                className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
+                style={{ animationDelay: `${Math.min(idx * 50, 350)}ms` }}
+                className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-lg card-hover animate-fade-in-up flex flex-col group"
               >
                 <div className="h-40 w-full overflow-hidden bg-slate-100 relative">
                   <img
@@ -242,9 +243,9 @@ export default function Catalog() {
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-800">{item.price}</span>
-                    <span className="text-amber-500 font-semibold">★ {item.rating}</span>
+                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-slate-800 truncate flex-1 min-w-0">{item.price}</span>
+                    <span className="text-amber-500 font-semibold shrink-0">★ {item.rating}</span>
                   </div>
                 </div>
               </Link>
@@ -255,7 +256,7 @@ export default function Catalog() {
       </main>
 
       {/* FOOTER */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400">
+      <footer className="bg-white border-t border-slate-200 pt-6 pb-20 sm:pb-6 text-center text-xs text-slate-400">
         © {new Date().getFullYear()} DestinaTaste Tegal. Panduan Liburan & Wisata Kuliner Terbaik.
       </footer>
 

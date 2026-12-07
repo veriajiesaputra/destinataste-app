@@ -191,7 +191,7 @@ export default function Detail() {
       <Navbar />
 
       {/* KONTEN DETAIL */}
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 pt-6 pb-24 sm:py-8 sm:pb-24">
         {/* Tombol Kembali & Breadcrumbs */}
         <div className="mb-4">
           <Link
@@ -203,7 +203,7 @@ export default function Detail() {
         </div>
 
         {/* HERO FOTO & JUDUL */}
-        <div className="relative rounded-3xl overflow-hidden h-[340px] md:h-[420px] shadow-sm mb-8">
+        <div className="relative rounded-3xl overflow-hidden h-[340px] md:h-[420px] shadow-sm mb-8 animate-fade-in-up">
           <img
             src={item.image}
             alt={item.title}
@@ -223,9 +223,8 @@ export default function Detail() {
             title={isFavorited ? 'Hapus dari favorit' : 'Tambah ke favorit'}
           >
             <svg
-              className={`w-6 h-6 transition ${
-                isFavorited ? 'fill-rose-500 text-rose-500' : 'fill-none text-slate-500 stroke-2'
-              }`}
+              className={`w-6 h-6 transition ${isFavorited ? 'fill-rose-500 text-rose-500' : 'fill-none text-slate-500 stroke-2'
+                }`}
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
@@ -364,9 +363,8 @@ export default function Detail() {
                           key={star}
                           type="button"
                           onClick={() => setNewRating(star)}
-                          className={`text-lg transition cursor-pointer ${
-                            star <= newRating ? 'text-amber-500' : 'text-slate-300'
-                          }`}
+                          className={`text-lg transition cursor-pointer ${star <= newRating ? 'text-amber-500' : 'text-slate-300'
+                            }`}
                         >
                           ★
                         </button>
@@ -397,11 +395,10 @@ export default function Detail() {
 
                   {reviewMessage.text && (
                     <div
-                      className={`p-2.5 rounded-xl text-xs font-medium ${
-                        reviewMessage.type === 'success'
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-rose-50 text-rose-700 border border-rose-200'
-                      }`}
+                      className={`p-2.5 rounded-xl text-xs font-medium ${reviewMessage.type === 'success'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
                     >
                       {reviewMessage.text}
                     </div>
@@ -493,20 +490,20 @@ export default function Detail() {
           </div>
 
           {/* Kolom Kanan: Card Info Cepat & Tombol Aksi */}
-          <div className="space-y-4">
+          <div className="space-y-4 order-first lg:order-last">
             <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs space-y-4">
               <div>
                 <span className="text-[11px] text-slate-400 block uppercase font-bold tracking-wider">
                   Estimasi Tiket / Harga
                 </span>
-                <span className="text-xl font-black text-emerald-700">{item.price}</span>
+                <span className="text-base sm:text-lg font-black text-emerald-700 leading-snug block mt-1">{item.price}</span>
               </div>
 
               <div className="border-t border-slate-100 pt-3">
                 <span className="text-[11px] text-slate-400 block uppercase font-bold tracking-wider">
-                  Jam Operasional
+                  Jadwal Operasional
                 </span>
-                <span className="text-xs font-semibold text-slate-700">{openHours}</span>
+                <span className="text-xs font-semibold text-slate-700 whitespace-pre-line leading-relaxed block mt-1">{openHours}</span>
               </div>
 
               <div className="border-t border-slate-100 pt-3">
@@ -521,12 +518,12 @@ export default function Detail() {
               {/* AKSI: DIRECTIONS GOOGLE MAPS */}
               <div className="border-t border-slate-100 pt-3">
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                    item.title + ' ' + item.location
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    `${item.title}, ${item.location}`
                   )}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs py-2.5 rounded-xl transition text-center flex items-center justify-center gap-1.5 shadow-xs"
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs py-2.5 rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:scale-95 text-center flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   <span>🧭</span> Petunjuk Arah Google Maps
                 </a>
