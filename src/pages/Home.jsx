@@ -21,25 +21,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.8,
     reviews_count: 1420,
-    image: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1600&q=80',
-  },
-  {
-    id: 3,
-    title: 'Sate Kambing Muda Batibul',
-    category: 'Kuliner Tradisional',
-    type: 'Kuliner',
-    rating: 4.9,
-    reviews_count: 2350,
-    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=80',
-  },
-  {
-    id: 2,
-    title: 'Pantai Alam Indah (PAI)',
-    category: 'Wisata Bahari',
-    type: 'Wisata',
-    rating: 4.6,
-    reviews_count: 980,
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tegal_Guci_OW.jpg?width=1600',
   },
   {
     id: 16,
@@ -48,7 +30,25 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.9,
     reviews_count: 3100,
-    image: 'https://images.unsplash.com/photo-1547928576-a4a33237cbc3?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sauto_di_Tegal.jpg?width=1600',
+  },
+  {
+    id: 2,
+    title: 'Pantai Alam Indah (PAI)',
+    category: 'Wisata Bahari',
+    type: 'Wisata',
+    rating: 4.6,
+    reviews_count: 980,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monumen_Bahari_Tegal.jpg?width=1600',
+  },
+  {
+    id: 18,
+    title: "Nasi Lengko Pi'an Sejak 1926",
+    category: 'Kuliner Tradisional',
+    type: 'Kuliner',
+    rating: 4.9,
+    reviews_count: 2850,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sega_Lengko.jpg?width=1600',
   },
   {
     id: 11,
@@ -57,25 +57,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.8,
     reviews_count: 1650,
-    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1600&q=80',
-  },
-  {
-    id: 4,
-    title: 'Tahu Aci Banjaran Slawi',
-    category: 'Oleh-Oleh Khas',
-    type: 'Kuliner',
-    rating: 4.8,
-    reviews_count: 870,
-    image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1600&q=80',
-  },
-  {
-    id: 10,
-    title: 'Pantai Muarareja Indah',
-    category: 'Wisata Bahari',
-    type: 'Wisata',
-    rating: 4.6,
-    reviews_count: 820,
-    image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Masjid_Agung_Tegal_-_panoramio.jpg?width=1600',
   },
   {
     id: 5,
@@ -84,7 +66,25 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.7,
     reviews_count: 620,
-    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ketupat2.jpg?width=1600',
+  },
+  {
+    id: 10,
+    title: 'Pantai Muarareja Indah',
+    category: 'Wisata Bahari',
+    type: 'Wisata',
+    rating: 4.6,
+    reviews_count: 820,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Monumen_Bahari.JPG?width=1600',
+  },
+  {
+    id: 22,
+    title: 'Es Lontrong Slawi Legendaris',
+    category: 'Kuliner Tradisional',
+    type: 'Kuliner',
+    rating: 4.9,
+    reviews_count: 1530,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Es_Cincau.JPG?width=1600',
   },
 ];
 
@@ -213,10 +213,36 @@ export default function Home() {
       {/* 1. NAVBAR DENGAN ROLE SELECTOR (PENGUNJUNG, PENGGUNA, ADMIN) */}
       <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} showSearch={true} />
 
+      {/* SEARCH BAR KHUSUS MOBILE */}
+      <div className="md:hidden px-4 pt-3 max-w-7xl mx-auto w-full">
+        <div className="relative">
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari wisata atau kuliner Tegal..."
+            className="w-full bg-white rounded-full pl-10 pr-4 py-2.5 text-xs focus:outline-emerald-600 border border-slate-200 shadow-xs"
+          />
+          <svg
+            className="w-4 h-4 text-slate-400 absolute left-3.5 top-3"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M21 21l-4.35-4.35M16.65 11a5.65 5.65 0 11-11.3 0 5.65 5.65 0 0111.3 0z"
+            />
+          </svg>
+        </div>
+      </div>
+
       {/* 2. HERO SECTION DENGAN SLIDER OTOMATIS & KLIK DETAIL */}
-      <section id="hero" className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-6 max-w-7xl mx-auto">
-        <div className="relative w-full rounded-3xl overflow-hidden min-h-[440px] md:min-h-[480px] flex items-center shadow-sm">
-          {/* SLIDES GAMBAR DENGAN TRANSISI HALUS (FADE) */}
+      <section id="hero" className="w-full px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-6 max-w-7xl mx-auto">
+        <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden min-h-[380px] sm:min-h-[440px] md:min-h-[480px] flex items-center shadow-sm">
+          {/* SLIDES GAMBAR DENGAN TRANSISI HALUS (FADE + KEN BURNS ZOOM) */}
           {heroSlides.map((slide, idx) => (
             <img
               key={slide.id || idx}
@@ -224,34 +250,34 @@ export default function Home() {
               alt={slide.title}
               loading="eager"
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-                idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 z-0 pointer-events-none'
+                idx === currentSlide ? 'opacity-100 z-0 animate-ken-burns' : 'opacity-0 z-0 pointer-events-none'
               }`}
             />
           ))}
 
           {/* GRADIENT OVERLAY EMERALD (MEMPERTAHANKAN DESAIN ASLI & TEKS JELAS) */}
-          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/65 to-transparent pointer-events-none z-10"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-900/80 to-emerald-900/35 md:to-transparent pointer-events-none z-10"></div>
 
           {/* KONTEN TEKS & TOMBOL (DESAIN TIDAK DIUBAH) */}
-          <div className="relative z-20 max-w-xl pl-8 sm:pl-12 lg:pl-14 pr-6 py-10 text-white">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight leading-tight">
+          <div className="relative z-20 max-w-xl px-6 sm:pl-12 lg:pl-14 sm:pr-6 pt-10 pb-14 sm:py-10 text-white">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold tracking-tight leading-tight animate-fade-in-up">
               Jelajahi Pesona &amp;<br />
               Cita Rasa Khas Tegal
             </h1>
-            <p className="mt-4 text-xs sm:text-sm text-slate-100/90 leading-relaxed max-w-md font-sans">
+            <p className="mt-3 sm:mt-4 text-xs sm:text-sm text-slate-100/90 leading-relaxed max-w-md font-sans animate-fade-in-up delay-100">
               Temukan pesona wisata alam memukau, kelezatan kuliner legendaris, dan panduan perjalanan terbaik untuk pengalaman liburan tak terlupakan di Tegal.
             </p>
             
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3 animate-fade-in-up delay-200">
               <Link
                 to="/katalog?type=Wisata"
-                className="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-full shadow-xs transition-all"
+                className="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-5 sm:px-6 py-2.5 rounded-full shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
               >
                 Mulai Jelajahi
               </Link>
               <Link
                 to="/katalog?type=Kuliner"
-                className="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-full shadow-xs transition-all"
+                className="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold px-5 sm:px-6 py-2.5 rounded-full shadow-xs transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
               >
                 Cari Kuliner
               </Link>
@@ -262,16 +288,16 @@ export default function Home() {
           <Link
             to={`/detail/${activeSlide.id}`}
             key={activeSlide.id}
-            className="absolute bottom-4 right-6 z-20 text-[11px] sm:text-xs text-white/90 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] group"
+            className="absolute bottom-3.5 left-6 right-6 sm:left-auto sm:right-6 z-20 text-[11px] sm:text-xs text-white/90 hover:text-white transition-all flex items-center justify-end gap-1.5 cursor-pointer drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] group"
             title={`Klik untuk melihat detail ${activeSlide.title}`}
           >
-            <span className="font-semibold group-hover:underline">
+            <span className="font-semibold group-hover:underline truncate">
               {activeSlide.title}{' '}
               <span className="text-white/80 font-normal">
                 (<span className="text-amber-400 font-semibold">★</span> {parseFloat(activeSlide.rating || 4.5).toFixed(1)} &bull; {Number(activeSlide.reviews_count || activeSlide.reviewsCount || 0).toLocaleString('id-ID')} ulasan)
               </span>
             </span>
-            <span className="text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+            <span className="text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform shrink-0">&rarr;</span>
           </Link>
         </div>
       </section>
@@ -287,9 +313,9 @@ export default function Home() {
               <Link
                 key={cat.id || cat.slug}
                 to={`/katalog?type=${cat.type}`}
-                className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center text-center hover:border-emerald-500 transition-all cursor-pointer"
+                className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col items-center text-center hover:border-emerald-500 hover:shadow-md card-hover group cursor-pointer"
               >
-                <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-2xl mb-2">
+                <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300">
                   {cat.icon}
                 </div>
                 <span className="font-bold text-xs text-slate-800 leading-tight">{cat.name}</span>
@@ -298,20 +324,20 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link to="/katalog?type=Kuliner" className="bg-emerald-50/70 border border-emerald-100 hover:border-emerald-400 rounded-2xl p-4 flex items-center justify-between transition">
+            <Link to="/katalog?type=Kuliner" className="bg-emerald-50/70 border border-emerald-100 hover:border-emerald-400 hover:shadow-md rounded-2xl p-4 flex items-center justify-between card-hover group">
               <div>
                 <span className="font-bold text-xs sm:text-sm text-emerald-950 block">Oleh-Oleh</span>
                 <span className="font-semibold text-xs text-emerald-800">khas Tegal</span>
               </div>
-              <div className="text-3xl">🫖</div>
+              <div className="text-3xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">🫖</div>
             </Link>
 
-            <Link to="/detail/4" className="bg-emerald-50/70 border border-emerald-100 hover:border-emerald-400 rounded-2xl p-4 flex items-center justify-between transition">
+            <Link to="/detail/18" className="bg-emerald-50/70 border border-emerald-100 hover:border-emerald-400 hover:shadow-md rounded-2xl p-4 flex items-center justify-between card-hover group">
               <div>
-                <span className="font-bold text-xs sm:text-sm text-emerald-950 block">Tahu Aci</span>
-                <span className="font-semibold text-xs text-emerald-800">Banjaran Slawi</span>
+                <span className="font-bold text-xs sm:text-sm text-emerald-950 block">Nasi Lengko</span>
+                <span className="font-semibold text-xs text-emerald-800">Warung Pi&apos;an</span>
               </div>
-              <div className="text-3xl">🥟</div>
+              <div className="text-3xl group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">🍛</div>
             </Link>
           </div>
 
@@ -349,10 +375,10 @@ export default function Home() {
 
         {/* Loading state skeleton */}
         {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {[1, 2, 3, 4, 5].map((idx) => (
               <div key={idx} className="bg-white rounded-2xl p-3 border border-slate-100 animate-pulse">
-                <div className="h-32 sm:h-36 bg-slate-200 rounded-xl mb-3"></div>
+                <div className="h-40 sm:h-36 bg-slate-200 rounded-xl mb-3"></div>
                 <div className="h-4 bg-slate-200 rounded w-3/4 mb-2"></div>
                 <div className="h-3 bg-slate-200 rounded w-1/2"></div>
               </div>
@@ -365,14 +391,15 @@ export default function Home() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {filteredHighlights.map((item) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {filteredHighlights.map((item, idx) => (
               <Link
                 to={`/detail/${item.id}`}
                 key={item.id}
-                className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col cursor-pointer block group"
+                style={{ animationDelay: `${Math.min(idx * 60, 360)}ms` }}
+                className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-md card-hover animate-fade-in-up flex flex-col cursor-pointer block group"
               >
-                <div className="h-32 sm:h-36 w-full overflow-hidden bg-slate-100 relative">
+                <div className="h-44 sm:h-36 w-full overflow-hidden bg-slate-100 relative">
                   <img
                     src={item.image}
                     alt={item.title}
@@ -415,9 +442,9 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400 truncate max-w-[80px]">📍 {item.location}</span>
-                    <span className="bg-amber-500 text-white font-semibold px-2 py-0.5 rounded-full text-[10px]">
+                  <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-slate-400 truncate flex-1 min-w-0">📍 {item.location}</span>
+                    <span className="bg-amber-500 text-white font-semibold px-2 py-0.5 rounded-full text-[10px] shrink-0">
                       {item.type}
                     </span>
                   </div>
@@ -429,7 +456,7 @@ export default function Home() {
       </section>
 
       {/* 5. FOOTER */}
-      <footer className="bg-white border-t border-slate-200 pt-10 pb-6 w-full mt-12">
+      <footer className="bg-white border-t border-slate-200 pt-10 pb-20 sm:pb-8 w-full mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <div>
@@ -442,7 +469,7 @@ export default function Home() {
             </div>
             <div>
               <h4 className="font-bold text-xs uppercase text-slate-900 mb-2">Destinasi Populer</h4>
-              <p className="text-xs text-slate-500">Pemandian Guci • Pantai PAI • Sate Batibul • Sauto Tauco • Tahu Aci</p>
+              <p className="text-xs text-slate-500">Pemandian Guci • Pantai PAI • Sauto Tauco • Nasi Lengko • Kupat Glabed</p>
             </div>
             <div>
               <h4 className="font-bold text-xs uppercase text-slate-900 mb-2">Layanan Cerdas</h4>

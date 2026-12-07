@@ -84,13 +84,13 @@ export default function ChatBot() {
   ];
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 font-sans">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 font-sans">
       
       {/* 1. TOMBOL FLOATING CHATBOT */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-full p-2.5 sm:px-4 sm:py-2.5 shadow-xl hover:shadow-2xl flex items-center gap-2.5 transition-all duration-300 transform hover:scale-105 cursor-pointer border-2 border-emerald-500/30"
+          className="bg-emerald-700 hover:bg-emerald-800 text-white rounded-full p-2.5 sm:px-4 sm:py-2.5 shadow-xl hover:shadow-2xl flex items-center gap-2.5 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border-2 border-emerald-500/30 animate-float-slow"
           title="Tanya DestinaTaste AI"
         >
           <img
