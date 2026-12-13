@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { uploadImage, resolveImageUrl } from '../services/api';
 
-const MAX_DIMENSION = 1920;
-const SKIP_COMPRESS_BYTES = 700 * 1024;
+const MAX_DIMENSION = 2560;
+const SKIP_COMPRESS_BYTES = 4.8 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 function compressImageFile(file) {
@@ -55,7 +55,7 @@ function compressImageFile(file) {
             resolve(new File([blob], `${baseName}${ext}`, { type: targetMime }));
           },
           targetMime,
-          0.90
+          0.92
         );
       } catch {
         resolve(file);
