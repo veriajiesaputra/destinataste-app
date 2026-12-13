@@ -12,6 +12,8 @@ const poolConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
 };
 
 // Aktifkan SSL untuk cloud MySQL seperti TiDB Cloud / Aiven

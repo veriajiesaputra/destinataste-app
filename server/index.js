@@ -66,10 +66,29 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Cegah proses crash karena unhandled promise rejection / exception non-fatal
+process.on('unhandledRejection', (reason) => {
+  console.error('⚠️ Unhandled Rejection:', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('⚠️ Uncaught Exception:', err);
+});
+
 // Auto initialize database, start gemini-web2api, and start server
 async function startServer() {
   try {
     await initializeDatabase();
+  } catch (dbErr) {
+    console.warn('⚠️ Inisialisasi database percobaan pertama gagal, mencoba ulang dalam 3 detik...', dbErr.message);
+    await new Promise((r) => setTimeout(r, 3000));
+    try {
+      await initializeDatabase();
+    } catch (retryErr) {
+      console.error('⚠️ Database belum siap saat startup (server tetap dijalankan):', retryErr.message);
+    }
+  }
+
+  try {
     await startLocalGemini();
 
     app.listen(PORT, () => {

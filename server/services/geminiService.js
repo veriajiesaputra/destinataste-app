@@ -32,6 +32,12 @@ export const isLocalGeminiAlive = () => {
  * Menjalankan service gemini-web2api secara background
  */
 export const startLocalGemini = async () => {
+  // Di Render / cloud Node-only environment, lewati spawn python agar tidak memicu ENOENT atau memperlambat cold start
+  if (process.env.RENDER === 'true' || process.env.DISABLE_LOCAL_GEMINI === 'true') {
+    console.log('ℹ️ Mode cloud aktif: menggunakan AI fallback lokal tanpa spawn Python.');
+    return false;
+  }
+
   const alive = await isLocalGeminiAlive();
   if (alive) {
     console.log(`🤖 gemini-web2api sudah berjalan di ${LOCAL_GEMINI_URL}`);
@@ -42,14 +48,21 @@ export const startLocalGemini = async () => {
   console.log(`🚀 Menjalankan gemini-web2api dari: ${scriptPath}`);
 
   try {
+    let spawnFailed = false;
     pythonProcess = spawn('python', [scriptPath, '--port', String(LOCAL_GEMINI_PORT)], {
       stdio: 'ignore',
       detached: true,
+    });
+    pythonProcess.on('error', (err) => {
+      spawnFailed = true;
+      console.warn('⚠️ gemini-web2api tidak dapat dijalankan:', err.message);
+      pythonProcess = null;
     });
     pythonProcess.unref();
 
     // Tunggu server bind port
     for (let i = 0; i < 6; i++) {
+      if (spawnFailed) return false;
       await new Promise((r) => setTimeout(r, 700));
       if (await isLocalGeminiAlive()) {
         console.log(`✅ gemini-web2api siap melayani di ${LOCAL_GEMINI_URL}`);
@@ -67,7 +80,7 @@ export const startLocalGemini = async () => {
  * Menghentikan python process jika spawned oleh node
  */
 export const stopLocalGemini = () => {
-  if (pythonProcess) {
+  if (pythonProcess && pythonProcess.pid) {
     try {
       process.kill(pythonProcess.pid);
     } catch {}
