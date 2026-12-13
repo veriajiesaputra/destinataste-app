@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl, getVisitStatusMeta } from '../services/api';
 
 const FALLBACK_CATEGORIES = [
   { id: 1, slug: 'alam', name: 'Wisata Alam', icon: '🌲', sub: 'Guci, Curug & Danau', type: 'Wisata' },
@@ -379,6 +379,17 @@ export default function Home() {
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                     loading="lazy"
                   />
+                  {(() => {
+                    const meta = getVisitStatusMeta(item.visitStatus || item.visit_status);
+                    return (
+                      <span
+                        className={`absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-xs z-10 ${meta.badgeClass}`}
+                        title={item.conditionNote || item.condition_note || meta.description}
+                      >
+                        {meta.icon} {meta.shortLabel}
+                      </span>
+                    );
+                  })()}
                   {/* TOMBOL FAVORIT CARD */}
                   <button
                     onClick={(e) => handleToggleFav(e, item.id)}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl, getVisitStatusMeta } from '../services/api';
 
 const DEFAULT_CATEGORIES = [
   'Semua',
@@ -206,6 +206,18 @@ export default function Catalog() {
                   >
                     {item.type}
                   </span>
+
+                  {(() => {
+                    const meta = getVisitStatusMeta(item.visitStatus || item.visit_status);
+                    return (
+                      <span
+                        className={`absolute bottom-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-xs ${meta.badgeClass}`}
+                        title={item.conditionNote || item.condition_note || meta.description}
+                      >
+                        {meta.icon} {meta.shortLabel}
+                      </span>
+                    );
+                  })()}
 
                   {/* TOMBOL FAVORIT */}
                   <button

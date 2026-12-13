@@ -11,6 +11,8 @@ import {
   fetchFavoriteIds,
   toggleFavorite,
   resolveImageUrl,
+  getVisitStatusMeta,
+  fetchLiveWeather,
 } from '../services/api';
 
 export default function Detail() {
@@ -35,6 +37,9 @@ export default function Detail() {
 
   // Lightbox State
   const [activeLightboxPhoto, setActiveLightboxPhoto] = useState(null);
+
+  // Live Weather State
+  const [liveWeather, setLiveWeather] = useState(null);
 
   // Muat data detail, ulasan, dan status favorit
   useEffect(() => {
@@ -61,6 +66,13 @@ export default function Detail() {
           setReviews(revData);
           if (favIds && Array.isArray(favIds)) {
             setIsFavorited(favIds.includes(parseInt(id, 10)));
+          }
+          if (destData?.latitude && destData?.longitude) {
+            fetchLiveWeather(destData.latitude, destData.longitude)
+              .then((w) => {
+                if (isMounted && w) setLiveWeather(w);
+              })
+              .catch(() => {});
           }
         }
       } catch (err) {
@@ -260,6 +272,46 @@ export default function Detail() {
             </p>
           </div>
         </div>
+
+        {/* BANNER KONDISI KUNJUNGAN REAL-TIME */}
+        {(() => {
+          const statusMeta = getVisitStatusMeta(item.visitStatus || item.visit_status);
+          const note = item.conditionNote || item.condition_note;
+          const updatedAt = item.conditionUpdatedAt || item.condition_updated_at;
+          return (
+            <div className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${statusMeta.bannerClass}`}>
+              <div className="flex items-start gap-3">
+                <span className="text-xl leading-none mt-0.5">{statusMeta.icon}</span>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs sm:text-sm font-extrabold">
+                      Status Kunjungan: {statusMeta.label}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 border border-current/20">
+                      <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${statusMeta.dotClass}`}></span>
+                      Info Real-Time
+                    </span>
+                  </div>
+                  <p className="text-xs opacity-90 mt-0.5">
+                    {note || statusMeta.description}
+                  </p>
+                </div>
+              </div>
+              {updatedAt && (
+                <span className="text-[10px] font-medium opacity-75 whitespace-nowrap self-end sm:self-center">
+                  Diperbarui:{' '}
+                  {new Date(updatedAt).toLocaleString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}{' '}
+                  WIB
+                </span>
+              )}
+            </div>
+          );
+        })()}
 
         {/* LAYOUT KONTEN 2 KOLOM */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -518,6 +570,36 @@ export default function Detail() {
                   {item.location}
                 </span>
               </div>
+
+              {/* CUACA REAL-TIME LOKASI */}
+              {liveWeather && (
+                <div className="border-t border-slate-100 pt-3">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">
+                      Cuaca Lokasi Saat Ini
+                    </span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      Live
+                    </span>
+                  </div>
+                  <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-2xl">{liveWeather.icon}</span>
+                      <div>
+                        <span className="text-xs font-bold text-slate-800 block">
+                          {liveWeather.label}
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          Kelembapan {liveWeather.humidity}% • Angin {liveWeather.windSpeed} km/j
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-lg font-black text-slate-900">
+                      {Math.round(liveWeather.temperature)}°C
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* AKSI: DIRECTIONS GOOGLE MAPS */}
               <div className="border-t border-slate-100 pt-3">

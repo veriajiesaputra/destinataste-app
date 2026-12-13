@@ -161,6 +161,92 @@ export async function updateDestination(id, destData, token) {
   return data;
 }
 
+export async function updateDestinationStatus(id, statusData, token) {
+  const res = await fetch(`${API_BASE_URL}/destinations/${id}/status`, {
+    method: 'PATCH',
+    headers: getHeaders(token),
+    body: JSON.stringify(statusData),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || 'Gagal memperbarui status kondisi');
+  return data;
+}
+
+// Helper seragam status kondisi kunjungan real-time
+export function getVisitStatusMeta(status) {
+  switch (status) {
+    case 'waspada':
+      return {
+        key: 'waspada',
+        label: 'Waspada / Cuaca',
+        shortLabel: 'Waspada',
+        icon: '⚠️',
+        description: 'Bisa dikunjungi dengan kewaspadaan ekstra',
+        badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+        bannerClass: 'bg-amber-50 border-amber-200 text-amber-950',
+        dotClass: 'bg-amber-500',
+      };
+    case 'tutup':
+      return {
+        key: 'tutup',
+        label: 'Tutup Sementara',
+        shortLabel: 'Tutup',
+        icon: '🚫',
+        description: 'Tidak disarankan dikunjungi saat ini (banjir / kendala lapangan)',
+        badgeClass: 'bg-rose-100 text-rose-800 border-rose-300',
+        bannerClass: 'bg-rose-50 border-rose-200 text-rose-950',
+        dotClass: 'bg-rose-500',
+      };
+    case 'buka':
+    default:
+      return {
+        key: 'buka',
+        label: 'Buka & Aman Dikunjungi',
+        shortLabel: 'Buka',
+        icon: '✅',
+        description: 'Kondisi normal dan siap menerima wisatawan',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        bannerClass: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+        dotClass: 'bg-emerald-500',
+      };
+  }
+}
+
+// Cuaca real-time gratis via Open-Meteo berdasarkan koordinat destinasi
+function mapWmoCodeToIndonesian(code) {
+  if (code === 0) return { label: 'Cerah', icon: '☀️', isBadWeather: false };
+  if (code >= 1 && code <= 3) return { label: 'Berawan', icon: '⛅', isBadWeather: false };
+  if (code === 45 || code === 48) return { label: 'Berkabut', icon: '🌫️', isBadWeather: false };
+  if (code >= 51 && code <= 57) return { label: 'Gerimis', icon: '🌦️', isBadWeather: false };
+  if (code >= 61 && code <= 67) return { label: 'Hujan', icon: '🌧️', isBadWeather: true };
+  if (code >= 80 && code <= 82) return { label: 'Hujan Deras', icon: '⛈️', isBadWeather: true };
+  if (code >= 95) return { label: 'Hujan Petir', icon: '🌩️', isBadWeather: true };
+  return { label: 'Cerah Berawan', icon: '🌤️', isBadWeather: false };
+}
+
+export async function fetchLiveWeather(latitude, longitude) {
+  const lat = parseFloat(latitude);
+  const lon = parseFloat(longitude);
+  if (Number.isNaN(lat) || Number.isNaN(lon)) return null;
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FJakarta`;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  const current = data?.current;
+  if (!current) return null;
+
+  const weatherMeta = mapWmoCodeToIndonesian(current.weather_code);
+  return {
+    temperature: current.temperature_2m,
+    humidity: current.relative_humidity_2m,
+    windSpeed: current.wind_speed_10m,
+    time: current.time,
+    ...weatherMeta,
+  };
+}
+
 export async function deleteDestination(id, token) {
   const res = await fetch(`${API_BASE_URL}/destinations/${id}`, {
     method: 'DELETE',

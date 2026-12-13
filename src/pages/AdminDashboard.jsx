@@ -7,6 +7,7 @@ import {
   fetchDestinations,
   createDestination,
   updateDestination,
+  updateDestinationStatus,
   deleteDestination,
   fetchCategories,
   fetchAllReviewsAdmin,
@@ -18,6 +19,7 @@ import {
   updateUserAdmin,
   deleteUserAdmin,
   resolveImageUrl,
+  getVisitStatusMeta,
 } from '../services/api';
 
 export default function AdminDashboard() {
@@ -85,6 +87,8 @@ export default function AdminDashboard() {
     isFeatured: false,
     latitude: -6.87,
     longitude: 109.13,
+    visitStatus: 'buka',
+    conditionNote: '',
   };
   const [formData, setFormData] = useState(initialForm);
   const [submitError, setSubmitError] = useState('');
@@ -184,6 +188,8 @@ export default function AdminDashboard() {
       isFeatured: Boolean(item.isFeatured || item.is_featured),
       latitude: item.latitude || -6.87,
       longitude: item.longitude || 109.13,
+      visitStatus: item.visitStatus || item.visit_status || 'buka',
+      conditionNote: item.conditionNote || item.condition_note || '',
     });
     setIsEditMode(true);
     setEditId(item.id);
@@ -212,6 +218,8 @@ export default function AdminDashboard() {
         isFeatured: formData.isFeatured,
         latitude: parseFloat(formData.latitude) || null,
         longitude: parseFloat(formData.longitude) || null,
+        visitStatus: formData.visitStatus,
+        conditionNote: formData.conditionNote,
       };
 
       if (isEditMode) {
@@ -226,6 +234,34 @@ export default function AdminDashboard() {
       setSubmitError(err.message || 'Gagal menyimpan destinasi');
     } finally {
       setSubmitLoading(false);
+    }
+  };
+
+  // Handle Ubah Cepat Status Kondisi Lapangan
+  const handleQuickStatusChange = async (item, nextStatus) => {
+    const defaultNoteMap = {
+      buka: 'Kondisi normal, aman dikunjungi.',
+      waspada: 'Waspada hujan deras / akses jalan licin.',
+      tutup: 'Tutup sementara akibat banjir / cuaca ekstrem.',
+    };
+    const nextNote =
+      nextStatus === 'buka'
+        ? ''
+        : window.prompt(
+            `Catatan kondisi untuk "${item.title}" (opsional):`,
+            item.conditionNote || item.condition_note || defaultNoteMap[nextStatus]
+          );
+    if (nextNote === null) return; // User klik Cancel
+
+    try {
+      await updateDestinationStatus(
+        item.id,
+        { visitStatus: nextStatus, conditionNote: nextNote },
+        token
+      );
+      await loadData();
+    } catch (err) {
+      alert('Gagal memperbarui status kondisi: ' + err.message);
     }
   };
 
@@ -554,8 +590,8 @@ export default function AdminDashboard() {
                   <tr>
                     <th className="py-3 px-4">Destinasi</th>
                     <th className="py-3 px-4">Tipe &amp; Kategori</th>
+                    <th className="py-3 px-4">Kondisi Real-Time</th>
                     <th className="py-3 px-4">Harga / Tiket</th>
-                    <th className="py-3 px-4">Koordinat GPS</th>
                     <th className="py-3 px-4">Rating &amp; Ulasan</th>
                     <th className="py-3 px-4 text-right">Aksi</th>
                   </tr>
@@ -613,18 +649,33 @@ export default function AdminDashboard() {
                           </span>
                         </td>
 
-                        <td className="py-3 px-4 font-semibold text-emerald-700">
-                          {item.price}
+                        <td className="py-3 px-4">
+                          {(() => {
+                            const meta = getVisitStatusMeta(item.visitStatus || item.visit_status);
+                            return (
+                              <div className="space-y-1">
+                                <select
+                                  value={meta.key}
+                                  onChange={(e) => handleQuickStatusChange(item, e.target.value)}
+                                  className={`text-[10px] font-bold px-2 py-1 rounded-lg border cursor-pointer focus:outline-none ${meta.badgeClass}`}
+                                  title="Ubah cepat status kondisi lapangan"
+                                >
+                                  <option value="buka">✅ Buka Normal</option>
+                                  <option value="waspada">⚠️ Waspada</option>
+                                  <option value="tutup">🚫 Tutup / Banjir</option>
+                                </select>
+                                {(item.conditionNote || item.condition_note) && (
+                                  <p className="text-[10px] text-slate-500 max-w-[160px] line-clamp-2 leading-snug">
+                                    {item.conditionNote || item.condition_note}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
 
-                        <td className="py-3 px-4 text-[11px] text-slate-500">
-                          {item.latitude && item.longitude ? (
-                            <span>
-                              📍 {parseFloat(item.latitude).toFixed(3)}, {parseFloat(item.longitude).toFixed(3)}
-                            </span>
-                          ) : (
-                            <span className="text-slate-300">-</span>
-                          )}
+                        <td className="py-3 px-4 font-semibold text-emerald-700">
+                          {item.price}
                         </td>
 
                         <td className="py-3 px-4">
@@ -1137,10 +1188,59 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
+              <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <label className="block font-bold text-slate-800">
+                    📡 Status Kondisi &amp; Kunjungan Real-Time
+                  </label>
+                  <select
+                    value={formData.visitStatus}
+                    onChange={(e) => setFormData({ ...formData, visitStatus: e.target.value })}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white focus:outline-emerald-600"
+                  >
+                    <option value="buka">✅ Buka - Aman Dikunjungi</option>
+                    <option value="waspada">⚠️ Waspada - Hujan / Akses Terbatas</option>
+                    <option value="tutup">🚫 Tutup Sementara - Banjir / Perbaikan</option>
+                  </select>
+                </div>
+
+                <div>
+                  <input
+                    type="text"
+                    value={formData.conditionNote}
+                    onChange={(e) => setFormData({ ...formData, conditionNote: e.target.value })}
+                    placeholder="Contoh: Aman dikunjungi, atau Waspada banjir rob / hujan deras..."
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-emerald-600"
+                  />
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {[
+                      { label: '✅ Aman & Normal', status: 'buka', note: 'Cuaca kondusif, lokasi aman untuk dikunjungi.' },
+                      { label: '🌧️ Waspada Hujan', status: 'waspada', note: 'Hujan sedang-deras, harap berhati-hati di jalan.' },
+                      { label: '🌊 Tutup: Banjir', status: 'tutup', note: 'Tutup sementara akibat genangan banjir / luapan air.' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() =>
+                          setFormData({
+                            ...formData,
+                            visitStatus: preset.status,
+                            conditionNote: preset.note,
+                          })
+                        }
+                        className="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 hover:text-emerald-700 transition cursor-pointer"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <ImageUploadInput
-                  label="Foto Sampul Destinasi"
-                  sublabel="Unggah foto asli (JPG/PNG/WebP) atau gunakan link gambar"
+                  label="Foto Sampul Destinasi (HD / GIF Bergerak)"
+                  sublabel="Unggah foto HD atau GIF animasi (JPG/PNG/WebP/GIF) atau gunakan link gambar"
                   value={formData.image}
                   onChange={(url) => setFormData({ ...formData, image: url })}
                   token={token}

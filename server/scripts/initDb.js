@@ -501,17 +501,29 @@ export async function initializeDatabase(forceRefresh = false) {
         \`description\` TEXT NOT NULL,
         \`facilities\` JSON DEFAULT NULL,
         \`is_featured\` BOOLEAN NOT NULL DEFAULT 0,
+        \`visit_status\` ENUM('buka', 'waspada', 'tutup') NOT NULL DEFAULT 'buka',
+        \`condition_note\` VARCHAR(255) DEFAULT NULL,
+        \`condition_updated_at\` TIMESTAMP NULL DEFAULT NULL,
         \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Pastikan kolom latitude & longitude ada jika tabel sudah ada sebelumnya
+    // Pastikan kolom latitude, longitude, dan status kondisi real-time ada jika tabel sudah ada sebelumnya
     try {
       await connection.query('ALTER TABLE `destinations` ADD COLUMN `latitude` DECIMAL(10, 7) DEFAULT NULL AFTER `open_hours`');
     } catch (_) {}
     try {
       await connection.query('ALTER TABLE `destinations` ADD COLUMN `longitude` DECIMAL(10, 7) DEFAULT NULL AFTER `latitude`');
+    } catch (_) {}
+    try {
+      await connection.query("ALTER TABLE `destinations` ADD COLUMN `visit_status` ENUM('buka', 'waspada', 'tutup') NOT NULL DEFAULT 'buka' AFTER `is_featured`");
+    } catch (_) {}
+    try {
+      await connection.query('ALTER TABLE `destinations` ADD COLUMN `condition_note` VARCHAR(255) DEFAULT NULL AFTER `visit_status`');
+    } catch (_) {}
+    try {
+      await connection.query('ALTER TABLE `destinations` ADD COLUMN `condition_updated_at` TIMESTAMP NULL DEFAULT NULL AFTER `condition_note`');
     } catch (_) {}
 
     // 4. TABEL REVIEWS (Dengan photo_url)

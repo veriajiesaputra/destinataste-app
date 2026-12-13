@@ -4,6 +4,7 @@ import {
   getDestinationById,
   createDestination,
   updateDestination,
+  updateDestinationStatus,
   deleteDestination,
 } from '../controllers/destinationController.js';
 import {
@@ -25,6 +26,7 @@ router.post('/:id/reviews', verifyToken, createReview);
 // Admin-only routes (Full CRUD Destinasi)
 router.post('/', requireAdmin, createDestination);
 router.put('/:id', requireAdmin, updateDestination);
+router.patch('/:id/status', requireAdmin, updateDestinationStatus);
 router.delete('/:id', requireAdmin, deleteDestination);
 
 export default router;

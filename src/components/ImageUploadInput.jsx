@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { uploadImage, resolveImageUrl } from '../services/api';
 
-const MAX_DIMENSION = 1400;
-const SKIP_COMPRESS_BYTES = 300 * 1024;
+const MAX_DIMENSION = 1920;
+const SKIP_COMPRESS_BYTES = 700 * 1024;
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 function compressImageFile(file) {
   if (
@@ -54,7 +55,7 @@ function compressImageFile(file) {
             resolve(new File([blob], `${baseName}${ext}`, { type: targetMime }));
           },
           targetMime,
-          0.82
+          0.90
         );
       } catch {
         resolve(file);
@@ -107,9 +108,14 @@ export default function ImageUploadInput({
       return;
     }
 
-    // Validasi ukuran (maks 10MB sebelum kompresi)
-    if (file.size > 10 * 1024 * 1024) {
-      setUploadError('Ukuran gambar melebihi batas maksimal 10 MB!');
+    // Validasi ukuran sebelum kompresi (maks 15MB, setelah kompresi maks 5MB; GIF tidak dikompresi agar animasi tetap jalan)
+    if (file.type === 'image/gif' && file.size > MAX_UPLOAD_BYTES) {
+      setUploadError('Ukuran GIF animasi melebihi batas maksimal 5 MB!');
+      return;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      setUploadError('Ukuran gambar melebihi batas maksimal 15 MB!');
       return;
     }
 
@@ -118,6 +124,9 @@ export default function ImageUploadInput({
 
     try {
       const fileToUpload = await compressImageFile(file);
+      if (fileToUpload.size > MAX_UPLOAD_BYTES) {
+        throw new Error('Ukuran gambar setelah optimasi masih melebihi 5 MB. Gunakan gambar/GIF di bawah 5 MB.');
+      }
       const res = await uploadImage(fileToUpload, token);
       if (res.success && res.url) {
         onChange(res.url);
@@ -266,7 +275,7 @@ export default function ImageUploadInput({
                     Klik untuk pilih berkas <span className="font-normal text-slate-500">atau seret foto ke sini</span>
                   </p>
                   <p className="text-[10px] text-slate-400 mt-0.5">
-                    Mendukung JPG, JPEG, PNG, WebP, GIF, SVG (Maksimal 10 MB)
+                    Mendukung foto HD &amp; GIF bergerak: JPG, PNG, WebP, GIF, SVG (Maks 5 MB)
                   </p>
                 </div>
               </>
@@ -347,7 +356,11 @@ export default function ImageUploadInput({
                   : '🔗 Link Gambar'}
               </span>
               <span className="inline-block text-[9px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.2 rounded-full mt-0.5">
-                {value.includes('/uploads/') ? 'Berkas Terunggah' : 'URL Eksternal'}
+                {value.toLowerCase().includes('.gif')
+                  ? 'GIF Bergerak Aktif'
+                  : value.includes('/uploads/')
+                  ? 'Berkas HD Terunggah'
+                  : 'URL Eksternal'}
               </span>
             </div>
           </div>
