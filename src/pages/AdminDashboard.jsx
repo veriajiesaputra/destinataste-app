@@ -81,7 +81,9 @@ export default function AdminDashboard() {
     price: 'Rp 15.000 / orang',
     location: '',
     openHours: '08.00 - 17.00 WIB',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=90',
+    videoUrl: '',
+    gallery: [],
     description: '',
     facilities: '',
     isFeatured: false,
@@ -91,6 +93,7 @@ export default function AdminDashboard() {
     conditionNote: '',
   };
   const [formData, setFormData] = useState(initialForm);
+  const [galleryDraft, setGalleryDraft] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [submitLoading, setSubmitLoading] = useState(false);
 
@@ -183,6 +186,8 @@ export default function AdminDashboard() {
       location: item.location,
       openHours: item.open_hours || item.openHours || '',
       image: item.image,
+      videoUrl: item.videoUrl || item.video_url || '',
+      gallery: Array.isArray(item.gallery) ? item.gallery : [],
       description: item.description,
       facilities: Array.isArray(item.facilities) ? item.facilities.join(', ') : '',
       isFeatured: Boolean(item.isFeatured || item.is_featured),
@@ -213,6 +218,8 @@ export default function AdminDashboard() {
         location: formData.location,
         openHours: formData.openHours,
         image: formData.image,
+        videoUrl: formData.videoUrl,
+        gallery: formData.gallery,
         description: formData.description,
         facilities: formData.facilities.split(',').map((f) => f.trim()).filter(Boolean),
         isFeatured: formData.isFeatured,
@@ -1246,6 +1253,92 @@ export default function AdminDashboard() {
                   token={token}
                   aspect="landscape"
                   placeholder="https://images.unsplash.com/..."
+                />
+              </div>
+
+              {/* GALERI FOTO TAMBAHAN */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-semibold text-slate-700">
+                    Galeri Foto Tambahan ({formData.gallery.length})
+                  </label>
+                  <span className="text-[10px] text-slate-400">★ = ikut tampil di slide sampul Detail</span>
+                </div>
+                {formData.gallery.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {formData.gallery.map((g, idx) => (
+                      <div key={`${g.url}-${idx}`} className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[4/3] bg-slate-100">
+                        <img src={resolveImageUrl(g.url)} alt={g.caption || `Galeri ${idx + 1}`} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData({
+                              ...formData,
+                              gallery: formData.gallery.map((x, i) => (i === idx ? { ...x, featured: !x.featured } : x)),
+                            })
+                          }
+                          className={`absolute top-1 left-1 w-6 h-6 rounded-full text-xs font-bold shadow cursor-pointer ${
+                            g.featured ? 'bg-amber-400 text-white' : 'bg-white/90 text-slate-400'
+                          }`}
+                          title={g.featured ? 'Tampil di slide sampul (klik untuk batal)' : 'Jadikan slide sampul (maks 2 + foto sampul)'}
+                        >
+                          ★
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData({ ...formData, gallery: formData.gallery.filter((_, i) => i !== idx) })
+                          }
+                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-white/90 text-rose-600 text-xs font-bold shadow cursor-pointer"
+                          title="Hapus dari galeri"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <ImageUploadInput
+                  label="Tambah Foto ke Galeri"
+                  sublabel="Setiap foto yang diunggah / ditempel otomatis masuk ke galeri"
+                  value={galleryDraft}
+                  onChange={(url) => {
+                    // Hasil unggah berkas langsung masuk galeri; link URL ditambahkan lewat tombol
+                    if (url && url.includes('/uploads/')) {
+                      setFormData((prev) => ({ ...prev, gallery: [...prev.gallery, { url, caption: '' }] }));
+                      setGalleryDraft('');
+                    } else {
+                      setGalleryDraft(url);
+                    }
+                  }}
+                  token={token}
+                  aspect="landscape"
+                  placeholder="https://... (link foto)"
+                />
+                {galleryDraft.trim() !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormData((prev) => ({ ...prev, gallery: [...prev.gallery, { url: galleryDraft.trim(), caption: '' }] }));
+                      setGalleryDraft('');
+                    }}
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-xl cursor-pointer"
+                  >
+                    + Tambahkan ke Galeri
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <ImageUploadInput
+                  mediaType="video"
+                  label="Video Destinasi (Opsional)"
+                  sublabel="Tempel link YouTube (disarankan, kualitas HD) atau unggah video MP4/WebM pendek maks 5 MB"
+                  value={formData.videoUrl}
+                  onChange={(url) => setFormData({ ...formData, videoUrl: url })}
+                  token={token}
+                  aspect="landscape"
+                  placeholder="https://www.youtube.com/watch?v=..."
                 />
               </div>
 

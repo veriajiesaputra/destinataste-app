@@ -1,6 +1,7 @@
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
+import { TEGAL_MEDIA, TEGAL_GALLERY, LEGACY_AUTO_GALLERIES, LEGACY_AUTO_IMAGES, LEGACY_AUTO_VIDEOS } from '../data/tegalMedia.js';
 
 dotenv.config();
 
@@ -39,7 +40,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Alam',
     rating: 4.8,
     reviews_count: 1420,
-    price: 'Rp 20.000 / orang',
+    price: 'Rp 15.000 (weekday) / Rp 20.000 (weekend & libur)',
     location: 'Desa Guci, Kec. Bumijawa, Kab. Tegal',
     open_hours: '06.00 - 18.00 WIB (Buka Setiap Hari)',
     latitude: -7.1897,
@@ -56,9 +57,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Bahari',
     rating: 4.6,
     reviews_count: 980,
-    price: 'Rp 10.000 / orang',
+    price: 'Rp 5.000 / orang',
     location: 'Mintaragen, Kec. Tegal Timur, Kota Tegal',
-    open_hours: '24 Jam',
+    open_hours: '06.00 - 18.00 WIB',
     latitude: -6.8524,
     longitude: 109.1415,
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
@@ -73,9 +74,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Alam',
     rating: 4.5,
     reviews_count: 510,
-    price: 'Rp 10.000 / orang',
+    price: 'Mulai Rp 8.000 / orang',
     location: 'Desa Penujah, Kec. Kedungbanteng, Kab. Tegal',
-    open_hours: '07.00 - 17.00 WIB',
+    open_hours: '06.00 - 18.00 WIB',
     latitude: -7.0084,
     longitude: 109.1995,
     image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
@@ -90,9 +91,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Alam',
     rating: 4.7,
     reviews_count: 430,
-    price: 'Rp 10.000 / orang',
+    price: 'Rp 5.000 / orang',
     location: 'Desa Sigedong, Kec. Bumijawa, Kab. Tegal',
-    open_hours: '08.00 - 16.00 WIB',
+    open_hours: '07.00 - 17.00 WIB',
     latitude: -7.1950,
     longitude: 109.1780,
     image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=80',
@@ -107,7 +108,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Sejarah',
     rating: 4.8,
     reviews_count: 540,
-    price: 'Rp 5.000 / orang',
+    price: 'Rp 8.000 (dewasa) / Rp 3.000 (anak)',
     location: 'Desa Semedo, Kec. Kedungbanteng, Kab. Tegal',
     open_hours: '08.30 - 15.30 WIB (Selasa - Minggu)',
     latitude: -7.0421,
@@ -126,7 +127,7 @@ export const INITIAL_DESTINATIONS = [
     reviews_count: 820,
     price: 'Rp 5.000 / orang',
     location: 'Kel. Muarareja, Kec. Tegal Barat, Kota Tegal',
-    open_hours: '06.00 - 18.00 WIB',
+    open_hours: '06.00 - 17.30 WIB',
     latitude: -6.8488,
     longitude: 109.1120,
     image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1200&q=80',
@@ -175,7 +176,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Alam',
     rating: 4.5,
     reviews_count: 670,
-    price: 'Rp 5.000 / orang',
+    price: 'Rp 10.000 / orang',
     location: 'Desa Jatilaba, Kec. Margasari, Kab. Tegal',
     open_hours: '06.00 - 18.00 WIB',
     latitude: -7.0864,
@@ -192,9 +193,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Taman & Hiburan',
     rating: 4.6,
     reviews_count: 2890,
-    price: 'Rp 80.000 (Tiket Terusan)',
+    price: 'Masuk Rp 15.000 / Terusan Rp 100.000',
     location: 'Jl. Kolonel Sugiono No.155, Pesurungan Kidul, Kota Tegal',
-    open_hours: '11.00 - 21.00 WIB',
+    open_hours: '09.30 - 21.00 WIB',
     latitude: -6.8745,
     longitude: 109.1189,
     image: 'https://images.unsplash.com/photo-1513889961551-628c1e5e2ee9?auto=format&fit=crop&w=1200&q=80',
@@ -209,9 +210,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Wisata Alam',
     rating: 4.7,
     reviews_count: 760,
-    price: 'Rp 10.000 / orang',
+    price: 'Rp 7.500 (weekday) / Rp 10.000 (weekend)',
     location: 'Desa Danasari, Kec. Bojong, Kab. Tegal',
-    open_hours: '07.00 - 17.00 WIB',
+    open_hours: '08.00 - 16.00 WIB',
     latitude: -7.1350,
     longitude: 109.1450,
     image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
@@ -228,7 +229,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Kuliner Tradisional',
     rating: 4.9,
     reviews_count: 2350,
-    price: 'Rp 45.000 / porsi (10 tusuk)',
+    price: 'Rp 50.000 - Rp 60.000 / porsi (10 tusuk)',
     location: 'Jl. Raya Tegal - Slawi, Talang & Adiwerna, Kab. Tegal',
     open_hours: '09.00 - 21.00 WIB',
     latitude: -6.9082,
@@ -262,9 +263,9 @@ export const INITIAL_DESTINATIONS = [
     category: 'Kuliner Tradisional',
     rating: 4.7,
     reviews_count: 620,
-    price: 'Rp 15.000 / porsi',
-    location: 'Kawasan Alun-Alun Kota Tegal',
-    open_hours: '16.00 - 22.00 WIB',
+    price: 'Rp 6.000 - Rp 20.000 / porsi',
+    location: 'Kawasan Randugunting, Tegal Selatan, Kota Tegal',
+    open_hours: '06.30 - 11.00 WIB',
     latitude: -6.8681,
     longitude: 109.1385,
     image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80',
@@ -279,7 +280,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Kuliner Tradisional',
     rating: 4.9,
     reviews_count: 730,
-    price: 'Rp 8.000 / set poci',
+    price: 'Rp 10.000 - Rp 20.000 / set poci',
     location: 'Slawi & Alun-Alun Tegal Kota',
     open_hours: '10.00 - 23.00 WIB',
     latitude: -6.9835,
@@ -296,7 +297,7 @@ export const INITIAL_DESTINATIONS = [
     category: 'Kuliner Tradisional',
     rating: 4.9,
     reviews_count: 3100,
-    price: 'Rp 25.000 / porsi',
+    price: 'Rp 18.000 - Rp 25.000 / mangkuk',
     location: 'Jl. Raya Talang No.320, Talang, Kab. Tegal',
     open_hours: '08.00 - 22.00 WIB',
     latitude: -6.9150,
@@ -332,7 +333,7 @@ export const INITIAL_DESTINATIONS = [
     reviews_count: 2850,
     price: 'Rp 16.000 / porsi',
     location: 'Jl. Kolonel Sudiarto No.25 (Dekat Stasiun Tegal), Kota Tegal',
-    open_hours: '06.00 - 15.00 WIB',
+    open_hours: '06.00 - 16.00 WIB',
     latitude: -6.8655,
     longitude: 109.1402,
     image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80',
@@ -525,6 +526,14 @@ export async function initializeDatabase(forceRefresh = false) {
     try {
       await connection.query('ALTER TABLE `destinations` ADD COLUMN `condition_updated_at` TIMESTAMP NULL DEFAULT NULL AFTER `condition_note`');
     } catch (_) {}
+    try {
+      // Video destinasi (YouTube / MP4) agar tampilan lebih hidup & menarik
+      await connection.query('ALTER TABLE `destinations` ADD COLUMN `video_url` TEXT DEFAULT NULL AFTER `image`');
+    } catch (_) {}
+    try {
+      // Galeri foto tambahan (JSON array: { url, caption, credit })
+      await connection.query('ALTER TABLE `destinations` ADD COLUMN `gallery` TEXT DEFAULT NULL AFTER `video_url`');
+    } catch (_) {}
 
     // 4. TABEL REVIEWS (Dengan photo_url)
     console.log('📋 Menyiapkan tabel `reviews`...');
@@ -637,6 +646,7 @@ export async function initializeDatabase(forceRefresh = false) {
           \`latitude\` = VALUES(\`latitude\`),
           \`longitude\` = VALUES(\`longitude\`),
           \`image\` = VALUES(\`image\`),
+          \`video_url\` = VALUES(\`video_url\`),
           \`description\` = VALUES(\`description\`),
           \`facilities\` = VALUES(\`facilities\`),
           \`is_featured\` = VALUES(\`is_featured\`)`
@@ -645,8 +655,8 @@ export async function initializeDatabase(forceRefresh = false) {
       for (const dest of INITIAL_DESTINATIONS) {
         await connection.query(
           `${destInsertPrefix} \`destinations\` 
-            (\`id\`, \`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`) 
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (\`id\`, \`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`video_url\`, \`description\`, \`facilities\`, \`is_featured\`) 
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ${destOnDupClause}`,
           [
             dest.id,
@@ -660,13 +670,37 @@ export async function initializeDatabase(forceRefresh = false) {
             dest.open_hours,
             dest.latitude,
             dest.longitude,
-            dest.image,
+            TEGAL_MEDIA[dest.id]?.image || dest.image,
+            TEGAL_MEDIA[dest.id]?.videoUrl || null,
             dest.description,
             dest.facilities,
             dest.is_featured,
           ]
         );
       }
+    }
+
+    // MIGRASI MEDIA: ganti foto stok (Unsplash) / thumbnail YouTube yang tidak relevan dengan foto/video asli Tegal.
+    // Hanya baris yang MASIH memakai foto stok bawaan yang diubah, editan admin tetap aman.
+    for (const [destId, media] of Object.entries(TEGAL_MEDIA)) {
+      await connection.query(
+        "UPDATE `destinations` SET `image` = ? WHERE `id` = ? AND (`image` LIKE 'https://images.unsplash.com/%' OR `image` LIKE 'https://i.ytimg.com/%' OR `image` IN (?))",
+        [media.image, destId, LEGACY_AUTO_IMAGES]
+      );
+      if (media.videoUrl) {
+        await connection.query(
+          "UPDATE `destinations` SET `video_url` = ? WHERE `id` = ? AND (`video_url` IS NULL OR `video_url` = '' OR `video_url` IN (?))",
+          [media.videoUrl, destId, LEGACY_AUTO_VIDEOS]
+        );
+      }
+    }
+
+    // Isi galeri awal (hanya jika galeri masih kosong, editan admin tetap aman)
+    for (const [destId, gallery] of Object.entries(TEGAL_GALLERY)) {
+      await connection.query(
+        "UPDATE `destinations` SET `gallery` = ? WHERE `id` = ? AND (`gallery` IS NULL OR `gallery` = '' OR `gallery` = '[]' OR `gallery` IN (?))",
+        [JSON.stringify(gallery), destId, LEGACY_AUTO_GALLERIES[destId] || ['']]
+      );
     }
 
     // SEED SAMPLE REVIEWS DENGAN FOTO
@@ -679,10 +713,10 @@ export async function initializeDatabase(forceRefresh = false) {
 
       if (budi && siti) {
         const sampleReviews = [
-          { destId: 1, userId: budi.id, rating: 5, comment: 'Air panasnya alami banget dan udara lereng Gunung Slamet sejuk menyegarkan. Wajib ke Pancuran 13!', photoUrl: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=600&q=80' },
+          { destId: 1, userId: budi.id, rating: 5, comment: 'Air panasnya alami banget dan udara lereng Gunung Slamet sejuk menyegarkan. Wajib ke Pancuran 13!', photoUrl: TEGAL_MEDIA[1].image },
           { destId: 1, userId: siti.id, rating: 5, comment: 'Sangat cocok untuk liburan keluarga, pemandian air hangatnya bikin rileks pegal-pegal langsung hilang.', photoUrl: null },
-          { destId: 3, userId: budi.id, rating: 5, comment: 'Sate batibulnya beneran empuk tanpa lemak, disajikan di hotplate dengan cabe rawit dan kecap pedas nikmat!', photoUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80' },
-          { destId: 4, userId: siti.id, rating: 5, comment: 'Tahu acinya renyah di luar, lembut di dalam. Wajib beli satu besek buat oleh-oleh pulang ke rumah.', photoUrl: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80' },
+          { destId: 3, userId: budi.id, rating: 5, comment: 'Sate batibulnya beneran empuk tanpa lemak, disajikan di hotplate dengan cabe rawit dan kecap pedas nikmat!', photoUrl: TEGAL_MEDIA[3].image },
+          { destId: 4, userId: siti.id, rating: 5, comment: 'Tahu acinya renyah di luar, lembut di dalam. Wajib beli satu besek buat oleh-oleh pulang ke rumah.', photoUrl: TEGAL_MEDIA[4].image },
           { destId: 16, userId: budi.id, rating: 5, comment: 'Sauto Tegal dengan tauco sedap malam ini cita rasanya otentik. Babat gorengnya garing dan gurih pol!', photoUrl: null },
         ];
 

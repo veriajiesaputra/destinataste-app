@@ -247,6 +247,21 @@ export async function fetchLiveWeather(latitude, longitude) {
   };
 }
 
+// =================== INFO REAL-TIME (cuaca, banjir, gempa BMKG, status buka) ===================
+// Ringkasan real-time semua destinasi (cuaca + peringatan dini + status pengelola)
+export async function fetchRealtimeOverview() {
+  const res = await fetch(`${API_BASE_URL}/realtime/overview`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memuat info real-time');
+  return res.json();
+}
+
+// Info real-time satu destinasi (dipakai halaman Detail, diperbarui otomatis berkala)
+export async function fetchRealtimeDestination(id) {
+  const res = await fetch(`${API_BASE_URL}/realtime/destinations/${id}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Gagal memuat info real-time destinasi');
+  return res.json();
+}
+
 export async function deleteDestination(id, token) {
   const res = await fetch(`${API_BASE_URL}/destinations/${id}`, {
     method: 'DELETE',

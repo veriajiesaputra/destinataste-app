@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import ImageUploadInput from '../components/ImageUploadInput';
@@ -11,9 +11,12 @@ import {
   fetchFavoriteIds,
   toggleFavorite,
   resolveImageUrl,
-  getVisitStatusMeta,
-  fetchLiveWeather,
 } from '../services/api';
+import SmartImage from '../components/SmartImage';
+import VideoPlayer from '../components/VideoPlayer';
+import { RealtimeDetailPanel } from '../components/RealtimeInfo';
+import { useRealtimeDestination, useNow } from '../hooks/useRealtime';
+import { getSharpImageUrl, isGifUrl } from '../utils/media';
 
 export default function Detail() {
   const { id } = useParams();
@@ -38,8 +41,24 @@ export default function Detail() {
   // Lightbox State
   const [activeLightboxPhoto, setActiveLightboxPhoto] = useState(null);
 
-  // Live Weather State
-  const [liveWeather, setLiveWeather] = useState(null);
+  // Info real-time (cuaca, peringatan banjir/gempa, status pengelola) - diperbarui otomatis tiap 1 menit
+  const realtime = useRealtimeDestination(id);
+  const now = useNow();
+
+  // SLIDESHOW SAMPUL: foto galeri bertanda "featured" (maks 2) + foto sampul utama = 3 slide
+  const heroSlides = useMemo(() => {
+    if (!item) return [];
+    const cover = { url: item.image, credit: item.imageCredit || null, caption: '' };
+    const featured = (Array.isArray(item.gallery) ? item.gallery : []).filter((g) => g.featured).slice(0, 2);
+    return [...featured, cover].filter((sl) => sl.url);
+  }, [item]);
+  const [heroIndex, setHeroIndex] = useState(0);
+  useEffect(() => {
+    if (heroSlides.length <= 1) return undefined;
+    const t = setInterval(() => setHeroIndex((i) => (i + 1) % heroSlides.length), 5000);
+    return () => clearInterval(t);
+  }, [heroSlides.length]);
+  const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
 
   // Muat data detail, ulasan, dan status favorit
   useEffect(() => {
@@ -66,13 +85,6 @@ export default function Detail() {
           setReviews(revData);
           if (favIds && Array.isArray(favIds)) {
             setIsFavorited(favIds.includes(parseInt(id, 10)));
-          }
-          if (destData?.latitude && destData?.longitude) {
-            fetchLiveWeather(destData.latitude, destData.longitude)
-              .then((w) => {
-                if (isMounted && w) setLiveWeather(w);
-              })
-              .catch(() => {});
           }
         }
       } catch (err) {
@@ -217,16 +229,54 @@ export default function Detail() {
 
         {/* HERO FOTO & JUDUL */}
         <div className="relative rounded-3xl overflow-hidden h-[340px] md:h-[420px] shadow-sm mb-8">
-          <img
-            src={resolveImageUrl(item.image)}
-            alt={item.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.target.src =
-                'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80';
-            }}
-          />
+          {heroSlides.map((slide, idx) => (
+            <SmartImage
+              key={`${slide.url}-${idx}`}
+              src={slide.url}
+              alt={slide.caption || item.title}
+              width={1920}
+              sizes="(min-width: 1152px) 1152px, 100vw"
+              priority={idx === 0}
+              fadeIn={false}
+              motion={idx === heroIndex}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+                idx === heroIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
+            />
+          ))}
           <div className="absolute inset-0 bg-linear-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+
+          {/* TITIK NAVIGASI SLIDE */}
+          {heroSlides.length > 1 && (
+            <div className="absolute top-5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
+              {heroSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setHeroIndex(idx)}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    idx === heroIndex ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/80'
+                  }`}
+                  title={`Foto ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* KETERANGAN & KREDIT FOTO AKTIF (wajib untuk lisensi Creative Commons) */}
+          {activeHero && (activeHero.caption || activeHero.credit) && (
+            <div className="absolute bottom-2 right-3 z-10 text-right text-[9px] sm:text-[10px] text-white/75 drop-shadow max-w-[60%]">
+              {activeHero.caption && <span className="block font-semibold text-white/90">{activeHero.caption}</span>}
+              {activeHero.credit &&
+                (activeHero.credit.url ? (
+                  <a href={activeHero.credit.url} target="_blank" rel="noreferrer" className="hover:text-white hover:underline">
+                    {activeHero.credit.text}
+                  </a>
+                ) : (
+                  <span>{activeHero.credit.text}</span>
+                ))}
+            </div>
+          )}
 
           {/* FAVORITE BUTTON DI ATAS FOTO */}
           <button
@@ -273,45 +323,17 @@ export default function Detail() {
           </div>
         </div>
 
-        {/* BANNER KONDISI KUNJUNGAN REAL-TIME */}
-        {(() => {
-          const statusMeta = getVisitStatusMeta(item.visitStatus || item.visit_status);
-          const note = item.conditionNote || item.condition_note;
-          const updatedAt = item.conditionUpdatedAt || item.condition_updated_at;
-          return (
-            <div className={`mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${statusMeta.bannerClass}`}>
-              <div className="flex items-start gap-3">
-                <span className="text-xl leading-none mt-0.5">{statusMeta.icon}</span>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs sm:text-sm font-extrabold">
-                      Status Kunjungan: {statusMeta.label}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/70 border border-current/20">
-                      <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${statusMeta.dotClass}`}></span>
-                      Info Real-Time
-                    </span>
-                  </div>
-                  <p className="text-xs opacity-90 mt-0.5">
-                    {note || statusMeta.description}
-                  </p>
-                </div>
-              </div>
-              {updatedAt && (
-                <span className="text-[10px] font-medium opacity-75 whitespace-nowrap self-end sm:self-center">
-                  Diperbarui:{' '}
-                  {new Date(updatedAt).toLocaleString('id-ID', {
-                    day: 'numeric',
-                    month: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}{' '}
-                  WIB
-                </span>
-              )}
-            </div>
-          );
-        })()}
+        {/* INFORMASI REAL-TIME: BUKA/TUTUP, KONDISI LAPANGAN, CUACA, PERINGATAN BANJIR & GEMPA */}
+        <RealtimeDetailPanel
+          item={item}
+          realtime={realtime.data?.data}
+          earthquake={realtime.data?.earthquake}
+          lastUpdated={realtime.lastUpdated}
+          now={now}
+          refreshing={realtime.refreshing}
+          onRefresh={realtime.refresh}
+          error={realtime.error}
+        />
 
         {/* LAYOUT KONTEN 2 KOLOM */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -325,6 +347,23 @@ export default function Detail() {
               </p>
             </div>
 
+            {/* VIDEO DESTINASI (YouTube / MP4) */}
+            {item.videoUrl && (
+              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs">
+                <h2 className="text-base font-bold text-slate-900 mb-3">🎬 Video Destinasi</h2>
+                <VideoPlayer url={item.videoUrl} title={`Video ${item.title}`} poster={getSharpImageUrl(item.image, 1280)} />
+                {item.videoCredit && (
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    Video oleh{' '}
+                    <a href={item.videoCredit.url} target="_blank" rel="noreferrer" className="underline hover:text-emerald-700">
+                      {item.videoCredit.channel}
+                    </a>{' '}
+                    via YouTube (diputar lewat embed resmi).
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* FASILITAS */}
             {facilities.length > 0 && (
               <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs">
@@ -337,6 +376,54 @@ export default function Detail() {
                     >
                       ✓ {fac}
                     </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* GALERI FOTO DESTINASI */}
+            {Array.isArray(item.gallery) && item.gallery.length > 0 && (
+              <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xs">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-bold text-slate-900">🖼️ Galeri Foto</h2>
+                  <span className="text-xs text-slate-400">{item.gallery.length} foto • klik untuk perbesar</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {item.gallery.map((g, idx) => (
+                    <figure key={`${g.url}-${idx}`} className="group">
+                      <button
+                        type="button"
+                        onClick={() => setActiveLightboxPhoto(g.url)}
+                        className="relative block w-full aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer"
+                        title={g.caption || 'Perbesar foto'}
+                      >
+                        <SmartImage
+                          src={g.url}
+                          alt={g.caption || item.title}
+                          width={900}
+                          sizes="(min-width: 1024px) 250px, 50vw"
+                          showGifBadge
+                          className="w-full h-full object-cover group-hover:scale-105"
+                        />
+                      </button>
+                      {(g.caption || g.credit) && (
+                        <figcaption className="mt-1 text-[10px] leading-snug text-slate-500">
+                          {g.caption}
+                          {g.credit && (
+                            <>
+                              {g.caption ? ' · ' : ''}
+                              {g.credit.url ? (
+                                <a href={g.credit.url} target="_blank" rel="noreferrer" className="underline text-slate-400 hover:text-emerald-700">
+                                  {g.credit.text}
+                                </a>
+                              ) : (
+                                <span className="text-slate-400">{g.credit.text}</span>
+                              )}
+                            </>
+                          )}
+                        </figcaption>
+                      )}
+                    </figure>
                   ))}
                 </div>
               </div>
@@ -362,8 +449,10 @@ export default function Detail() {
                       className="shrink-0 w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 cursor-pointer hover:opacity-90 hover:scale-105 transition"
                     >
                       <img
-                        src={resolveImageUrl(rev.photo_url)}
+                        src={getSharpImageUrl(rev.photo_url, 400)}
                         alt="Foto Pengunjung"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -530,7 +619,9 @@ export default function Detail() {
                       {rev.photo_url && (
                         <div className="pl-9 mt-1">
                           <img
-                            src={resolveImageUrl(rev.photo_url)}
+                            src={getSharpImageUrl(rev.photo_url, 400)}
+                            loading="lazy"
+                            decoding="async"
                             alt="Foto Pengalaman Pengunjung"
                             onClick={() => setActiveLightboxPhoto(resolveImageUrl(rev.photo_url))}
                             className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border border-slate-200 cursor-pointer hover:scale-105 transition"
@@ -571,36 +662,6 @@ export default function Detail() {
                 </span>
               </div>
 
-              {/* CUACA REAL-TIME LOKASI */}
-              {liveWeather && (
-                <div className="border-t border-slate-100 pt-3">
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] text-slate-400 uppercase font-bold tracking-wider">
-                      Cuaca Lokasi Saat Ini
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                      Live
-                    </span>
-                  </div>
-                  <div className="bg-slate-50 rounded-2xl p-3 border border-slate-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-2xl">{liveWeather.icon}</span>
-                      <div>
-                        <span className="text-xs font-bold text-slate-800 block">
-                          {liveWeather.label}
-                        </span>
-                        <span className="text-[10px] text-slate-500">
-                          Kelembapan {liveWeather.humidity}% • Angin {liveWeather.windSpeed} km/j
-                        </span>
-                      </div>
-                    </div>
-                    <span className="text-lg font-black text-slate-900">
-                      {Math.round(liveWeather.temperature)}°C
-                    </span>
-                  </div>
-                </div>
-              )}
-
               {/* AKSI: DIRECTIONS GOOGLE MAPS */}
               <div className="border-t border-slate-100 pt-3">
                 <a
@@ -633,7 +694,7 @@ export default function Detail() {
               ✕
             </button>
             <img
-              src={resolveImageUrl(activeLightboxPhoto)}
+              src={isGifUrl(activeLightboxPhoto) ? activeLightboxPhoto : getSharpImageUrl(activeLightboxPhoto, 2400)}
               alt="Ulasan Pengunjung"
               className="w-full max-h-[80vh] object-contain rounded-2xl"
             />

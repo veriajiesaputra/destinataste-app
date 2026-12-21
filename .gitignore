@@ -50,3 +50,5 @@ server/gemini_web2api/.venv/
 *.njsproj
 *.sln
 *.sw?
+
+server/.cache/

@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+/* Efek gerak halus ala GIF/sinematik (Ken Burns) untuk foto sampul destinasi */
+@keyframes kenburns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.12) translate3d(-1.5%, -1.5%, 0); }
+}
+.kenburns {
+  animation: kenburns 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kenburns { animation: none; }
+}

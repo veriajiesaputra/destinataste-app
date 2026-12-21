@@ -1,6 +1,32 @@
 import pool from '../config/db.js';
+import { getMediaCredit } from '../data/tegalMedia.js';
 
 const VALID_VISIT_STATUSES = ['buka', 'waspada', 'tutup'];
+
+function parseGallery(raw) {
+  if (!raw) return [];
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+// Terima galeri berupa array string URL atau objek { url, caption, credit }
+function normalizeGallery(input) {
+  if (!Array.isArray(input)) return [];
+  return input
+    .map((g) => (typeof g === 'string' ? { url: g } : g))
+    .filter((g) => g && typeof g.url === 'string' && g.url.trim() !== '')
+    .slice(0, 30)
+    .map((g) => ({
+      url: g.url.trim(),
+      caption: g.caption ? String(g.caption).slice(0, 200) : '',
+      ...(g.featured ? { featured: true } : {}),
+      ...(g.credit && g.credit.text ? { credit: { text: String(g.credit.text), url: String(g.credit.url || '') } } : {}),
+    }));
+}
 
 function formatDestination(item) {
   return {
@@ -12,6 +38,9 @@ function formatDestination(item) {
     visitStatus: item.visit_status || 'buka',
     conditionNote: item.condition_note || '',
     conditionUpdatedAt: item.condition_updated_at || item.updated_at,
+    videoUrl: item.video_url || '',
+    gallery: parseGallery(item.gallery),
+    ...getMediaCredit(item.image, item.video_url),
     facilities: typeof item.facilities === 'string' ? JSON.parse(item.facilities || '[]') : (item.facilities || []),
   };
 }
@@ -95,6 +124,8 @@ export const createDestination = async (req, res) => {
       latitude = null,
       longitude = null,
       image,
+      videoUrl = '',
+      gallery = [],
       description,
       facilities = [],
       isFeatured = false,
@@ -112,8 +143,8 @@ export const createDestination = async (req, res) => {
 
     const [result] = await pool.query(
       `INSERT INTO \`destinations\` 
-       (\`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`description\`, \`facilities\`, \`is_featured\`, \`visit_status\`, \`condition_note\`, \`condition_updated_at\`) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+       (\`title\`, \`type\`, \`category\`, \`rating\`, \`reviews_count\`, \`price\`, \`location\`, \`open_hours\`, \`latitude\`, \`longitude\`, \`image\`, \`video_url\`, \`gallery\`, \`description\`, \`facilities\`, \`is_featured\`, \`visit_status\`, \`condition_note\`, \`condition_updated_at\`) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
       [
         title,
         type,
@@ -125,7 +156,9 @@ export const createDestination = async (req, res) => {
         openHours || null,
         latitude ?? null,
         longitude ?? null,
-        image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+        image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=90',
+        videoUrl && String(videoUrl).trim() !== '' ? String(videoUrl).trim() : null,
+        JSON.stringify(normalizeGallery(gallery)),
         description,
         facilitiesJson,
         isFeatured ? 1 : 0,
@@ -161,6 +194,8 @@ export const updateDestination = async (req, res) => {
       latitude,
       longitude,
       image,
+      videoUrl,
+      gallery,
       description,
       facilities,
       isFeatured,
@@ -179,6 +214,12 @@ export const updateDestination = async (req, res) => {
       : current.facilities;
     const nextImage =
       image !== undefined && String(image).trim() !== '' ? String(image).trim() : current.image;
+    const nextVideoUrl =
+      videoUrl !== undefined
+        ? (String(videoUrl || '').trim() !== '' ? String(videoUrl).trim() : null)
+        : current.video_url;
+    const nextGallery =
+      gallery !== undefined ? JSON.stringify(normalizeGallery(gallery)) : current.gallery;
     const nextVisitStatus =
       visitStatus !== undefined && VALID_VISIT_STATUSES.includes(visitStatus)
         ? visitStatus
@@ -204,6 +245,8 @@ export const updateDestination = async (req, res) => {
         \`latitude\` = ?, 
         \`longitude\` = ?, 
         \`image\` = ?, 
+        \`video_url\` = ?, 
+        \`gallery\` = ?, 
         \`description\` = ?, 
         \`facilities\` = ?, 
         \`is_featured\` = ?,
@@ -223,6 +266,8 @@ export const updateDestination = async (req, res) => {
         latitude !== undefined ? latitude : current.latitude,
         longitude !== undefined ? longitude : current.longitude,
         nextImage,
+        nextVideoUrl,
+        nextGallery,
         description ?? current.description,
         facilitiesJson,
         isFeatured !== undefined ? (isFeatured ? 1 : 0) : current.is_featured,

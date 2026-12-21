@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl, getVisitStatusMeta } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite } from '../services/api';
+import SmartImage from '../components/SmartImage';
+import { CardRealtimeBadges } from '../components/RealtimeInfo';
+import { useRealtimeOverview, useNow } from '../hooks/useRealtime';
 
 const DEFAULT_CATEGORIES = [
   'Semua',
@@ -26,6 +29,11 @@ export default function Catalog() {
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [favoriteIds, setFavoriteIds] = useState([]);
+
+  // Info real-time per destinasi (cuaca, peringatan, status buka) diperbarui otomatis
+  const realtime = useRealtimeOverview();
+  const now = useNow();
+  const realtimeById = realtime.data?.destinations || {};
 
   // Ambil data dari database MySQL
   useEffect(() => {
@@ -193,11 +201,12 @@ export default function Catalog() {
                 className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col group"
               >
                 <div className="h-40 w-full overflow-hidden bg-slate-100 relative">
-                  <img
-                    src={resolveImageUrl(item.image)}
+                  <SmartImage
+                    src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    loading="lazy"
+                    width={800}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
                   <span
                     className={`absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full text-white shadow-xs ${
@@ -207,17 +216,13 @@ export default function Catalog() {
                     {item.type}
                   </span>
 
-                  {(() => {
-                    const meta = getVisitStatusMeta(item.visitStatus || item.visit_status);
-                    return (
-                      <span
-                        className={`absolute bottom-2.5 left-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-xs ${meta.badgeClass}`}
-                        title={item.conditionNote || item.condition_note || meta.description}
-                      >
-                        {meta.icon} {meta.shortLabel}
-                      </span>
-                    );
-                  })()}
+                  <CardRealtimeBadges
+                    item={item}
+                    realtime={realtimeById[item.id]}
+                    now={now}
+                    statusPos="bottom-2.5 left-2.5"
+                    alertPos="top-9 left-2.5"
+                  />
 
                   {/* TOMBOL FAVORIT */}
                   <button

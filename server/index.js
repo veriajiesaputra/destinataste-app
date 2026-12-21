@@ -21,6 +21,8 @@ import adminRoutes from './routes/adminRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import favoriteRoutes from './routes/favoriteRoutes.js';
 import uploadRoutes, { serveUploadedImage } from './routes/uploadRoutes.js';
+import realtimeRoutes from './routes/realtimeRoutes.js';
+import mediaRoutes from './routes/mediaRoutes.js';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -36,6 +38,7 @@ app.use(
   express.static(path.join(__dirname, 'uploads'), {
     setHeaders: (res) => {
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     },
   })
 );
@@ -50,6 +53,8 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/favorites', favoriteRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/realtime', realtimeRoutes);
+app.use('/api/media', mediaRoutes);
 
 // Root & Healthcheck
 app.get('/', (req, res) => {

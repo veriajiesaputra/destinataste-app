@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { uploadImage, resolveImageUrl } from '../services/api';
+import { parseVideoUrl } from '../utils/media';
 
 const MAX_DIMENSION = 2560;
 const SKIP_COMPRESS_BYTES = 4.8 * 1024 * 1024;
@@ -89,10 +90,12 @@ export default function ImageUploadInput({
   required = false,
   placeholder = 'https://images.unsplash.com/...',
   presetAvatars = null,
+  mediaType = 'image', // 'image' | 'video'
 }) {
+  const isVideoMode = mediaType === 'video';
   // Mode aktif: jika value mengandung '/uploads/', default ke 'file'
   const isLocalUpload = value && value.includes('/uploads/');
-  const [mode, setMode] = useState(isLocalUpload ? 'file' : 'file');
+  const [mode, setMode] = useState(isVideoMode && !isLocalUpload ? 'url' : 'file');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [dragActive, setDragActive] = useState(false);
@@ -103,7 +106,16 @@ export default function ImageUploadInput({
     if (!file) return;
 
     // Validasi tipe berkas
-    if (!file.type.startsWith('image/')) {
+    if (isVideoMode) {
+      if (!file.type.startsWith('video/')) {
+        setUploadError('Berkas yang dipilih harus berupa video (MP4/WebM)!');
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setUploadError('Video melebihi 5 MB. Untuk video panjang/HD, unggah ke YouTube lalu tempel link-nya.');
+        return;
+      }
+    } else if (!file.type.startsWith('image/')) {
       setUploadError('Berkas yang dipilih harus berupa gambar (JPG, PNG, WebP, GIF, SVG)!');
       return;
     }
@@ -123,7 +135,7 @@ export default function ImageUploadInput({
     setIsUploading(true);
 
     try {
-      const fileToUpload = await compressImageFile(file);
+      const fileToUpload = isVideoMode ? file : await compressImageFile(file);
       if (fileToUpload.size > MAX_UPLOAD_BYTES) {
         throw new Error('Ukuran gambar setelah optimasi masih melebihi 5 MB. Gunakan gambar/GIF di bawah 5 MB.');
       }
@@ -238,7 +250,11 @@ export default function ImageUploadInput({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/png, image/jpeg, image/jpg, image/webp, image/gif, image/svg+xml"
+            accept={
+              isVideoMode
+                ? 'video/mp4, video/webm, video/quicktime'
+                : 'image/png, image/jpeg, image/jpg, image/webp, image/gif, image/svg+xml'
+            }
             onChange={handleFileChange}
             className="hidden"
             id={`file-upload-${label.replace(/\s+/g, '-').toLowerCase()}`}
@@ -275,7 +291,9 @@ export default function ImageUploadInput({
                     Klik untuk pilih berkas <span className="font-normal text-slate-500">atau seret foto ke sini</span>
                   </p>
                   <p className="text-[10px] text-slate-400 mt-0.5">
-                    Mendukung foto HD &amp; GIF bergerak: JPG, PNG, WebP, GIF, SVG (Maks 5 MB)
+                    {isVideoMode
+                      ? 'Video pendek MP4 / WebM (Maks 5 MB). Video panjang? Pakai link YouTube.'
+                      : 'Mendukung foto HD & GIF bergerak: JPG, PNG, WebP, GIF, SVG (Maks 5 MB, kualitas asli dipertahankan)'}
                   </p>
                 </div>
               </>
@@ -295,7 +313,9 @@ export default function ImageUploadInput({
             className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-emerald-600 bg-white"
           />
           <p className="text-[10px] text-slate-400">
-            Tempel URL gambar langsung (misal dari Unsplash, Cloudinary, atau web lain).
+            {isVideoMode
+              ? 'Tempel link YouTube (watch / youtu.be / shorts) atau link langsung berkas .mp4.'
+              : 'Tempel URL gambar langsung (misal dari Unsplash, Giphy, Cloudinary, atau web lain).'}
           </p>
         </div>
       )}
@@ -339,6 +359,15 @@ export default function ImageUploadInput({
                   : 'w-20 h-14 rounded-xl'
               }`}
             >
+              {isVideoMode ? (
+                <div className="w-full h-full flex items-center justify-center bg-slate-900 text-white text-lg">
+                  {parseVideoUrl(value)?.type === 'youtube' ? (
+                    <img src={parseVideoUrl(value).thumbnail.replace('maxresdefault', 'mqdefault')} alt="Thumbnail video" className="w-full h-full object-cover" />
+                  ) : (
+                    '🎬'
+                  )}
+                </div>
+              ) : (
               <img
                 src={resolveImageUrl(value)}
                 alt="Pratinjau Foto"
@@ -348,15 +377,24 @@ export default function ImageUploadInput({
                     'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=200&q=80';
                 }}
               />
+              )}
             </div>
             <div className="min-w-0 text-left">
               <span className="text-xs font-bold text-slate-800 block truncate">
                 {value.includes('/uploads/')
                   ? '📁 ' + value.split('/uploads/').pop()
+                  : isVideoMode
+                  ? '🔗 Link Video'
                   : '🔗 Link Gambar'}
               </span>
               <span className="inline-block text-[9px] font-semibold text-emerald-700 bg-emerald-100/70 px-2 py-0.2 rounded-full mt-0.5">
-                {value.toLowerCase().includes('.gif')
+                {isVideoMode
+                  ? parseVideoUrl(value)
+                    ? parseVideoUrl(value).type === 'youtube'
+                      ? 'Video YouTube'
+                      : 'Video MP4'
+                    : 'Link video belum dikenali'
+                  : value.toLowerCase().includes('.gif')
                   ? 'GIF Bergerak Aktif'
                   : value.includes('/uploads/')
                   ? 'Berkas HD Terunggah'

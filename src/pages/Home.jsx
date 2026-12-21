@@ -2,7 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
-import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite, resolveImageUrl, getVisitStatusMeta } from '../services/api';
+import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite } from '../services/api';
+import SmartImage from '../components/SmartImage';
+import { CardRealtimeBadges, RealtimeTicker } from '../components/RealtimeInfo';
+import { useRealtimeOverview, useNow } from '../hooks/useRealtime';
 
 const FALLBACK_CATEGORIES = [
   { id: 1, slug: 'alam', name: 'Wisata Alam', icon: '🌲', sub: 'Guci, Curug & Danau', type: 'Wisata' },
@@ -97,6 +100,11 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Info real-time (cuaca, banjir, gempa, status buka) diperbarui otomatis
+  const realtime = useRealtimeOverview();
+  const now = useNow();
+  const realtimeById = realtime.data?.destinations || {};
 
   // Ambil data real dari MySQL Database via Express API
   useEffect(() => {
@@ -218,11 +226,15 @@ export default function Home() {
         <div className="relative w-full rounded-3xl overflow-hidden min-h-[440px] md:min-h-[480px] flex items-center shadow-sm">
           {/* SLIDES GAMBAR DENGAN TRANSISI HALUS (FADE) */}
           {heroSlides.map((slide, idx) => (
-            <img
+            <SmartImage
               key={slide.id || idx}
-              src={resolveImageUrl(slide.image)}
+              src={slide.image}
               alt={slide.title}
-              loading="eager"
+              width={1920}
+              sizes="(min-width: 1280px) 1280px, 100vw"
+              priority={idx === 0}
+              fadeIn={false}
+              motion={idx === currentSlide}
               className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
                 idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 z-0 pointer-events-none'
               }`}
@@ -275,6 +287,18 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* 2b. INFO REAL-TIME: BUKA/TUTUP, CUACA, BANJIR, GEMPA BMKG */}
+      {destinations.length > 0 && (
+        <RealtimeTicker
+          destinations={destinations}
+          overview={realtime.data}
+          lastUpdated={realtime.lastUpdated}
+          now={now}
+          refreshing={realtime.refreshing}
+          onRefresh={realtime.refresh}
+        />
+      )}
 
       {/* 3. KATEGORI CEPAT DARI DATABASE */}
       <section id="kategori" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
@@ -373,23 +397,15 @@ export default function Home() {
                 className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col cursor-pointer block group"
               >
                 <div className="h-32 sm:h-36 w-full overflow-hidden bg-slate-100 relative">
-                  <img
-                    src={resolveImageUrl(item.image)}
+                  <SmartImage
+                    src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    loading="lazy"
+                    width={800}
+                    sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+                    showGifBadge
+                    className="w-full h-full object-cover group-hover:scale-105"
                   />
-                  {(() => {
-                    const meta = getVisitStatusMeta(item.visitStatus || item.visit_status);
-                    return (
-                      <span
-                        className={`absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full border shadow-xs z-10 ${meta.badgeClass}`}
-                        title={item.conditionNote || item.condition_note || meta.description}
-                      >
-                        {meta.icon} {meta.shortLabel}
-                      </span>
-                    );
-                  })()}
+                  <CardRealtimeBadges item={item} realtime={realtimeById[item.id]} now={now} alertPos={null} />
                   {/* TOMBOL FAVORIT CARD */}
                   <button
                     onClick={(e) => handleToggleFav(e, item.id)}
