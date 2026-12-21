@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { getSharpImageUrl, getOriginalImageUrl, buildSrcSet, isGifUrl } from '../utils/media';
+import {
+  getSharpImageUrl,
+  getOriginalImageUrl,
+  buildSrcSet,
+  isGifUrl,
+  PLACEHOLDER_IMAGE,
+} from '../utils/media';
 
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=90';
+// Placeholder lokal: selalu tersedia, tidak bergantung pada server lain
+const FALLBACK_IMAGE = PLACEHOLDER_IMAGE;
 
 /**
  * Gambar tajam & responsif:

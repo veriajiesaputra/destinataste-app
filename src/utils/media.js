@@ -63,6 +63,28 @@ export function getOriginalImageUrl(url) {
   return resolveImageUrl(url);
 }
 
+export const PLACEHOLDER_IMAGE = '/placeholder-destinasi.svg';
+
+/**
+ * onError untuk <img> biasa: WebP proxy gagal -> file asli -> placeholder.
+ * Dipakai di tempat yang tidak memakai <SmartImage>.
+ */
+export function imageFallbackOnError(url) {
+  return (e) => {
+    const img = e.currentTarget;
+    const step = img.dataset.fallback || '0';
+    const original = getOriginalImageUrl(url);
+    img.removeAttribute('srcset');
+    if (step === '0' && original && img.src !== new URL(original, window.location.href).href) {
+      img.dataset.fallback = '1';
+      img.src = original;
+    } else if (step !== '2') {
+      img.dataset.fallback = '2';
+      img.src = PLACEHOLDER_IMAGE;
+    }
+  };
+}
+
 /**
  * srcSet WebP otomatis supaya browser memilih resolusi terbaik sesuai layar & DPR (retina/HP).
  */

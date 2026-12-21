@@ -16,7 +16,7 @@ import SmartImage from '../components/SmartImage';
 import VideoPlayer from '../components/VideoPlayer';
 import { RealtimeDetailPanel } from '../components/RealtimeInfo';
 import { useRealtimeDestination, useNow } from '../hooks/useRealtime';
-import { getSharpImageUrl, isGifUrl } from '../utils/media';
+import { getSharpImageUrl, isGifUrl, imageFallbackOnError } from '../utils/media';
 
 export default function Detail() {
   const { id } = useParams();
@@ -450,6 +450,7 @@ export default function Detail() {
                     >
                       <img
                         src={getSharpImageUrl(rev.photo_url, 400)}
+                        onError={imageFallbackOnError(rev.photo_url)}
                         alt="Foto Pengunjung"
                         loading="lazy"
                         decoding="async"
@@ -620,6 +621,7 @@ export default function Detail() {
                         <div className="pl-9 mt-1">
                           <img
                             src={getSharpImageUrl(rev.photo_url, 400)}
+                        onError={imageFallbackOnError(rev.photo_url)}
                             loading="lazy"
                             decoding="async"
                             alt="Foto Pengalaman Pengunjung"
@@ -695,6 +697,8 @@ export default function Detail() {
             </button>
             <img
               src={isGifUrl(activeLightboxPhoto) ? activeLightboxPhoto : getSharpImageUrl(activeLightboxPhoto, 2400)}
+              key={activeLightboxPhoto}
+              onError={imageFallbackOnError(activeLightboxPhoto)}
               alt="Ulasan Pengunjung"
               className="w-full max-h-[80vh] object-contain rounded-2xl"
             />
