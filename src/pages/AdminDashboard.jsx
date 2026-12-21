@@ -81,7 +81,7 @@ export default function AdminDashboard() {
     price: 'Rp 15.000 / orang',
     location: '',
     openHours: '08.00 - 17.00 WIB',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=90',
+    image: '',
     videoUrl: '',
     gallery: [],
     description: '',
@@ -626,8 +626,8 @@ export default function AdminDashboard() {
                               alt={item.title}
                               className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0"
                               onError={(e) => {
-                                e.target.src =
-                                  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=100&q=80';
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = '/placeholder-destinasi.svg';
                               }}
                             />
                             <div>

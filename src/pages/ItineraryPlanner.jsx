@@ -1,8 +1,68 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { generateAIItinerary, resolveImageUrl } from '../services/api';
+import { generateAIItinerary, fetchDestinations } from '../services/api';
+import SmartImage from '../components/SmartImage';
+import { buildHeroSlides } from '../utils/heroSlides';
 import Navbar from '../components/Navbar';
+
+// Slideshow Foto Rekomendasi Kuliner & Wisata (Gaya Beranda yang Simple & Elegan)
+const DEFAULT_PLANNER_SLIDES = [
+  {
+    id: 1,
+    title: 'Kawah & Pemandian Air Hangat Guci',
+    category: 'Wisata Alam',
+    type: 'Wisata',
+    rating: 4.8,
+    reviews_count: 1420,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pine%20forest%20morning%20view%20at%20guci%20forest%20park%20and%20natural%20hot%20spring.jpg?width=1920',
+  },
+  {
+    id: 3,
+    title: 'Sate Kambing Muda Batibul Bang Awi',
+    category: 'Kuliner Tradisional',
+    type: 'Kuliner',
+    rating: 4.9,
+    reviews_count: 2350,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sate%20Kambing%20Muda%20tanpa%20lemak.jpg?width=1920',
+  },
+  {
+    id: 2,
+    title: 'Pantai Alam Indah (PAI)',
+    category: 'Wisata Bahari',
+    type: 'Wisata',
+    rating: 4.6,
+    reviews_count: 980,
+    image: 'https://i.ytimg.com/vi/JJqmlxEweLM/maxres2.jpg',
+  },
+  {
+    id: 16,
+    title: 'Sauto Tegal Tauco Sedap Malam',
+    category: 'Kuliner Tradisional',
+    type: 'Kuliner',
+    rating: 4.9,
+    reviews_count: 3100,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sauto%20di%20Tegal.jpg?width=1920',
+  },
+  {
+    id: 6,
+    title: 'Waduk Cacaban & Lereng Gunung Slamet',
+    category: 'Wisata Alam',
+    type: 'Wisata',
+    rating: 4.5,
+    reviews_count: 510,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Panoramio-Waduk-cacaban.jpg?width=1920',
+  },
+  {
+    id: 4,
+    title: 'Tahu Aci Banjaran Slawi',
+    category: 'Oleh-Oleh Khas',
+    type: 'Kuliner',
+    rating: 4.8,
+    reviews_count: 870,
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tahu%20aci.jpg?width=1920',
+  },
+];
 
 export default function ItineraryPlanner() {
   const { user, token } = useAuth();
@@ -17,75 +77,40 @@ export default function ItineraryPlanner() {
   const [selectedDay, setSelectedDay] = useState(1);
   const [error, setError] = useState(null);
 
-  // Slideshow Foto Rekomendasi Kuliner & Wisata (Gaya Beranda yang Simple & Elegan)
-  const heroSlides = [
-    {
-      id: 1,
-      title: 'Kawah & Pemandian Air Hangat Guci',
-      category: 'Wisata Alam',
-      type: 'Wisata',
-      rating: 4.8,
-      reviews_count: 1420,
-      image: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1600&q=80',
-    },
-    {
-      id: 3,
-      title: 'Sate Kambing Muda Batibul Bang Awi',
-      category: 'Kuliner Tradisional',
-      type: 'Kuliner',
-      rating: 4.9,
-      reviews_count: 2350,
-      image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=80',
-    },
-    {
-      id: 2,
-      title: 'Pantai Alam Indah (PAI)',
-      category: 'Wisata Bahari',
-      type: 'Wisata',
-      rating: 4.6,
-      reviews_count: 980,
-      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
-    },
-    {
-      id: 16,
-      title: 'Sauto Tegal Tauco Sedap Malam',
-      category: 'Kuliner Tradisional',
-      type: 'Kuliner',
-      rating: 4.9,
-      reviews_count: 3100,
-      image: 'https://images.unsplash.com/photo-1547928576-a4a33237cbc3?auto=format&fit=crop&w=1600&q=80',
-    },
-    {
-      id: 6,
-      title: 'Waduk Cacaban & Lereng Gunung Slamet',
-      category: 'Wisata Alam',
-      type: 'Wisata',
-      rating: 4.5,
-      reviews_count: 510,
-      image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80',
-    },
-    {
-      id: 4,
-      title: 'Tahu Aci Banjaran Slawi',
-      category: 'Oleh-Oleh Khas',
-      type: 'Kuliner',
-      rating: 4.8,
-      reviews_count: 870,
-      image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1600&q=80',
-    },
-  ];
+
+  // Destinasi terpopuler dari database (fallback: daftar statis saat memuat / gagal)
+  const [destinations, setDestinations] = useState([]);
+  useEffect(() => {
+    let isMounted = true;
+    fetchDestinations()
+      .then((data) => {
+        if (isMounted && Array.isArray(data) && data.length > 0) setDestinations(data);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const heroSlides = useMemo(
+    () => buildHeroSlides(destinations, DEFAULT_PLANNER_SLIDES),
+    [destinations]
+  );
 
   const [currentSlide, setCurrentSlide] = useState(0);
 
   // Auto-slide berganti setiap 4 detik dengan transisi halus
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [heroSlides.length]);
+  }, [heroSlides]);
 
-  const activeSlide = heroSlides[currentSlide] || heroSlides[0];
+  // Index aman walau jumlah slide berubah (mis. setelah data destinasi dimuat)
+  const slideIndex = heroSlides.length > 0 ? currentSlide % heroSlides.length : 0;
+  const activeSlide = heroSlides[slideIndex] || heroSlides[0];
 
   const durationOptions = [
     { value: '1', label: '1 Hari', subtitle: 'One Day Trip' },
@@ -155,13 +180,17 @@ export default function ItineraryPlanner() {
           <div className="relative w-full rounded-3xl overflow-hidden min-h-[440px] md:min-h-[480px] flex items-center shadow-sm">
             {/* SLIDES GAMBAR DENGAN TRANSISI HALUS (FADE) */}
             {heroSlides.map((slide, idx) => (
-              <img
+              <SmartImage
                 key={slide.id || idx}
-                src={resolveImageUrl(slide.image)}
+                src={slide.image}
                 alt={slide.title}
-                loading="eager"
+                width={1920}
+                sizes="(min-width: 1280px) 1280px, 100vw"
+                priority={idx === 0}
+                fadeIn={false}
+                motion={idx === slideIndex}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-                  idx === currentSlide ? 'opacity-100 z-0' : 'opacity-0 z-0 pointer-events-none'
+                  idx === slideIndex ? 'opacity-100 z-0' : 'opacity-0 z-0 pointer-events-none'
                 }`}
               />
             ))}

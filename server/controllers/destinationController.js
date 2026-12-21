@@ -156,7 +156,7 @@ export const createDestination = async (req, res) => {
         openHours || null,
         latitude ?? null,
         longitude ?? null,
-        image || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=90',
+        image || '',
         videoUrl && String(videoUrl).trim() !== '' ? String(videoUrl).trim() : null,
         JSON.stringify(normalizeGallery(gallery)),
         description,

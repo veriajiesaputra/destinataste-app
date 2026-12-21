@@ -373,8 +373,8 @@ export default function ImageUploadInput({
                 alt="Pratinjau Foto"
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  e.target.src =
-                    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=200&q=80';
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = '/placeholder-destinasi.svg';
                 }}
               />
               )}

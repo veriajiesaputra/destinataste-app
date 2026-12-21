@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { fetchDestinations, fetchCategories, fetchFavoriteIds, toggleFavorite } from '../services/api';
 import SmartImage from '../components/SmartImage';
+import { buildHeroSlides } from '../utils/heroSlides';
 import { CardRealtimeBadges, RealtimeTicker } from '../components/RealtimeInfo';
 import { useRealtimeOverview, useNow } from '../hooks/useRealtime';
 
@@ -143,50 +144,10 @@ export default function Home() {
   }, [token]);
 
   // Ambil destinasi wisata & kuliner terpopuler secara selang-seling (Wisata -> Kuliner -> Wisata -> Kuliner...)
-  const heroSlides = React.useMemo(() => {
-    // Pakai foto terbaru: item galeri pertama yang ditandai featured, jika ada
-    const parseGallery = (g) => {
-      if (Array.isArray(g)) return g;
-      if (typeof g === 'string' && g.trim()) {
-        try {
-          const parsed = JSON.parse(g);
-          return Array.isArray(parsed) ? parsed : [];
-        } catch {
-          return [];
-        }
-      }
-      return [];
-    };
-    const withLatestPhoto = destinations.map((d) => {
-      const featured = parseGallery(d.gallery).find((item) => item && item.featured && item.url);
-      return featured ? { ...d, image: featured.url } : d;
-    });
-
-    const scoreFn = (d) =>
-      (parseFloat(d.rating) || 0) * 1000 + (parseInt(d.reviews_count || d.reviewsCount, 10) || 0);
-
-    const wisataList = withLatestPhoto
-      .filter((d) => d.type === 'Wisata' && d.image)
-      .sort((a, b) => scoreFn(b) - scoreFn(a));
-
-    const kulinerList = withLatestPhoto
-      .filter((d) => d.type === 'Kuliner' && d.image)
-      .sort((a, b) => scoreFn(b) - scoreFn(a));
-
-    if (wisataList.length === 0 && kulinerList.length === 0) {
-      return DEFAULT_HERO_SLIDES;
-    }
-
-    // Selang-seling: Wisata, Kuliner, Wisata, Kuliner...
-    const interleaved = [];
-    const maxItems = Math.max(wisataList.length, kulinerList.length);
-    for (let i = 0; i < maxItems && interleaved.length < 8; i++) {
-      if (wisataList[i]) interleaved.push(wisataList[i]);
-      if (kulinerList[i]) interleaved.push(kulinerList[i]);
-    }
-
-    return interleaved.length > 0 ? interleaved : DEFAULT_HERO_SLIDES;
-  }, [destinations]);
+  const heroSlides = React.useMemo(
+    () => buildHeroSlides(destinations, DEFAULT_HERO_SLIDES),
+    [destinations]
+  );
 
   // Auto slide berganti setiap 3.8 detik (durasi pas: tidak terlalu cepat, tidak terlalu lambat)
   useEffect(() => {
