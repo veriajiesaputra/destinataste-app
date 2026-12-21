@@ -24,7 +24,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.8,
     reviews_count: 1420,
-    image: 'https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pine%20forest%20morning%20view%20at%20guci%20forest%20park%20and%20natural%20hot%20spring.jpg?width=1920',
   },
   {
     id: 3,
@@ -33,7 +33,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.9,
     reviews_count: 2350,
-    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sate%20Kambing%20Muda%20tanpa%20lemak.jpg?width=1920',
   },
   {
     id: 2,
@@ -42,7 +42,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.6,
     reviews_count: 980,
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://i.ytimg.com/vi/JJqmlxEweLM/maxres2.jpg',
   },
   {
     id: 16,
@@ -51,7 +51,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.9,
     reviews_count: 3100,
-    image: 'https://images.unsplash.com/photo-1547928576-a4a33237cbc3?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sauto%20di%20Tegal.jpg?width=1920',
   },
   {
     id: 11,
@@ -60,7 +60,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.8,
     reviews_count: 1650,
-    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sudut%20Alun-alun%20Pancasila%20Tegal.jpg?width=1920',
   },
   {
     id: 4,
@@ -69,7 +69,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.8,
     reviews_count: 870,
-    image: 'https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tahu%20aci.jpg?width=1920',
   },
   {
     id: 10,
@@ -78,7 +78,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Wisata',
     rating: 4.6,
     reviews_count: 820,
-    image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Obyek%20Wisata%20Pantai%20Widuri.jpg?width=1920',
   },
   {
     id: 5,
@@ -87,7 +87,7 @@ const DEFAULT_HERO_SLIDES = [
     type: 'Kuliner',
     rating: 4.7,
     reviews_count: 620,
-    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1600&q=80',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lontong%20sayur%20without%20spoon.JPG?width=1920',
   },
 ];
 
@@ -144,14 +144,32 @@ export default function Home() {
 
   // Ambil destinasi wisata & kuliner terpopuler secara selang-seling (Wisata -> Kuliner -> Wisata -> Kuliner...)
   const heroSlides = React.useMemo(() => {
+    // Pakai foto terbaru: item galeri pertama yang ditandai featured, jika ada
+    const parseGallery = (g) => {
+      if (Array.isArray(g)) return g;
+      if (typeof g === 'string' && g.trim()) {
+        try {
+          const parsed = JSON.parse(g);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    };
+    const withLatestPhoto = destinations.map((d) => {
+      const featured = parseGallery(d.gallery).find((item) => item && item.featured && item.url);
+      return featured ? { ...d, image: featured.url } : d;
+    });
+
     const scoreFn = (d) =>
       (parseFloat(d.rating) || 0) * 1000 + (parseInt(d.reviews_count || d.reviewsCount, 10) || 0);
 
-    const wisataList = destinations
+    const wisataList = withLatestPhoto
       .filter((d) => d.type === 'Wisata' && d.image)
       .sort((a, b) => scoreFn(b) - scoreFn(a));
 
-    const kulinerList = destinations
+    const kulinerList = withLatestPhoto
       .filter((d) => d.type === 'Kuliner' && d.image)
       .sort((a, b) => scoreFn(b) - scoreFn(a));
 
